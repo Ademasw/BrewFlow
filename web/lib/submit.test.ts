@@ -5,7 +5,8 @@ import { submitPending } from "./submit";
 import { apiError, json, stubFetch, stubSessionStorage } from "./test-support";
 
 const pending: PendingSubmit = {
-  key: "7d1e4c0a-0b8e-4d55-9a3e-1d2f3c4b5a69",
+  // a fixed, obviously fake idempotency key (not a credential)
+  key: "00000000-0000-4000-8000-000000000001",
   quoteId: "q1",
   quoteRef: "Q-7K2M",
   body: { quoteId: "q1", paymentMethod: "TRAINING", externalReference: null, confirmedExternalAction: true },
