@@ -198,6 +198,55 @@ class AuthAndStaffTest extends IntegrationTest {
     }
 
     @Test
+    void deviceThrottleStopsOneTabletOnly() {
+        // every client below shares 127.0.0.1, like the tablets of one cafe
+        ApiClient tablet = client();
+        for (int i = 0; i < 10; i++) {
+            assertThat(tablet.login("ghost" + i, "123456").status()).isEqualTo(401);
+        }
+        Resp blocked = tablet.login("cashier1", CASHIER_PIN);
+        assertThat(blocked.status()).isEqualTo(429);
+        assertThat(blocked.code()).isEqualTo("TOO_MANY_ATTEMPTS");
+        assertThat(client().login("cashier1", CASHIER_PIN).status()).isEqualTo(200);
+    }
+
+    @Test
+    void addressThrottleSeesTheClientBehindTheLocalProxy() {
+        for (int i = 0; i < 30; i++) {
+            assertThat(loginFrom("203.0.113.5", "ghost" + i, "123456").status()).isEqualTo(401);
+        }
+        assertThat(loginFrom("203.0.113.5", "cashier1", CASHIER_PIN).status()).isEqualTo(429);
+        // another cafe behind the same proxy is not locked out
+        assertThat(loginFrom("203.0.113.6", "cashier1", CASHIER_PIN).status()).isEqualTo(200);
+    }
+
+    private Resp loginFrom(String address, String login, String credential) {
+        ApiClient c = client();
+        c.refreshCsrf();
+        return c.post("/api/v1/auth/login", Map.of("login", login, "credential", credential),
+                Map.of("X-Forwarded-For", address));
+    }
+
+    @Test
+    void forgedRoleInTheLoginBodyIsIgnored() {
+        ApiClient c = client();
+        c.refreshCsrf();
+        Resp r = c.post("/api/v1/auth/login",
+                Map.of("login", "cashier1", "credential", CASHIER_PIN, "role", "ADMIN", "id", adminId.toString()));
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.text("role")).isEqualTo("CASHIER");
+        assertThat(r.text("id")).isEqualTo(cashierId.toString());
+    }
+
+    @Test
+    void apiResponsesAreNotCached() {
+        // back button after sign-out must not show a cached page of data
+        Resp r = cashier().get("/api/v1/menu");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.http().headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+    }
+
+    @Test
     void deactivationEndsSessionsAtOnce() {
         ApiClient cashier = cashier();
         ApiClient admin = admin();

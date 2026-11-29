@@ -82,7 +82,13 @@ async function send<T>(
     return undefined as T;
   }
   const text = await res.text();
-  const json = text ? JSON.parse(text) : undefined;
+  let json: unknown;
+  try {
+    json = text ? JSON.parse(text) : undefined;
+  } catch {
+    // a proxy error page (502/504) is HTML: report the status, not a parse error
+    json = undefined;
+  }
   if (!res.ok) {
     const e = (json as ErrorBody | undefined)?.error;
     if (e?.code === "CSRF_INVALID" || res.status === 401) {

@@ -1,0 +1,19 @@
+[Unit]
+Description=BrewFlow web (Next.js)
+After=network-online.target brewflow-backend.service
+
+[Service]
+User=brewflow
+Group=brewflow
+WorkingDirectory=/opt/brewflow/web
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npx next start -p 3000 -H 127.0.0.1
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,8 @@
 package app.brewflow.common;
 
+import java.sql.SQLException;
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLTransientConnectionException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +13,8 @@ import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -73,7 +78,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({CannotGetJdbcConnectionException.class, DataAccessResourceFailureException.class,
-            TransientDataAccessException.class})
+            TransientDataAccessException.class, CannotCreateTransactionException.class})
     ResponseEntity<Map<String, Object>> unavailable(Exception ex) {
         log.error("Database unavailable: {}", ex.getClass().getSimpleName());
         return respond(ErrorCode.TEMPORARILY_UNAVAILABLE,
@@ -87,8 +92,38 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> unexpected(Exception ex) {
+        if (databaseUnavailable(ex)) {
+            // a lost connection surfaces under many wrappers (commit, rollback, pool validation)
+            return unavailable(ex);
+        }
         log.error("Unhandled error", ex);
         return respond(ErrorCode.INTERNAL_ERROR, "Unexpected error. Do not repeat the fiscal action.", Map.of());
+    }
+
+    /**
+     * Connection-level failures: SQLState class 08 (connection), 57P0x (server shutdown or terminated), and a commit or
+     * rollback the driver could not run.
+     */
+    static boolean databaseUnavailable(Throwable ex) {
+        if (ex == null) {
+            return false;
+        }
+        for (Throwable t = ex; t != null; t = t.getCause() == t ? null : t.getCause()) {
+            if (t instanceof SQLTransientConnectionException || t instanceof SQLNonTransientConnectionException) {
+                return true;
+            }
+            // commit or rollback failed in the driver: the connection is gone, and a failed rollback also hides the
+            // original error, which was the lost connection
+            if (t instanceof TransactionSystemException tse
+                    && (tse.getCause() instanceof SQLException || databaseUnavailable(tse.getApplicationException()))) {
+                return true;
+            }
+            if (t instanceof SQLException sql && sql.getSQLState() != null
+                    && (sql.getSQLState().startsWith("08") || sql.getSQLState().startsWith("57P0"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Map<String, String> field(FieldError e) {

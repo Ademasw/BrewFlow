@@ -1,0 +1,21 @@
+[Unit]
+Description=BrewFlow backend (Spring Boot)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=brewflow
+Group=brewflow
+WorkingDirectory=/opt/brewflow
+# APP_MODE, database password and the rest; root-owned, mode 600. See brewflow.env.example.
+EnvironmentFile=/etc/brewflow/brewflow.env
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=60 -jar /opt/brewflow/brewflow-backend.jar --server.address=127.0.0.1
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

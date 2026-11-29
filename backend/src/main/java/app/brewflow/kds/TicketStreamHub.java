@@ -72,7 +72,9 @@ public class TicketStreamHub {
     @Scheduled(fixedDelayString = "${brewflow.kds.heartbeat}", initialDelayString = "${brewflow.kds.heartbeat}")
     public void heartbeat() {
         for (Subscriber s : subscribers) {
-            send(s, SseEmitter.event().comment("heartbeat"));
+            // a named event, not a comment: the browser can only see events, and the KDS treats a long silence as a
+            // dead connection that has to be reopened and resnapshotted
+            send(s, SseEmitter.event().name("heartbeat").data("{}"));
         }
     }
 

@@ -16,7 +16,7 @@ public record BrewFlowProperties(
         Login login,
         Kds kds) {
 
-    public record Login(int maxFailedAttempts, int ipMaxFailures, Duration ipWindow) {
+    public record Login(int maxFailedAttempts, int ipMaxFailures, int deviceMaxFailures, Duration ipWindow) {
     }
 
     public record Kds(Duration heartbeat) {

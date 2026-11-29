@@ -27,4 +27,14 @@ cd web && npm ci && npm run build && npm run start
 
 Сайт: http://localhost:3000, Swagger: http://localhost:8080/swagger-ui.html.
 
-Подробности о проверках — в [docs/EVIDENCE.md](docs/EVIDENCE.md).
+## Тесты
+
+```bash
+cd backend && ./mvnw package
+```
+
+```bash
+cd web && npm test && npm run e2e
+```
+
+Результаты и покрытие ТЗ — в [docs/EVIDENCE.md](docs/EVIDENCE.md), деплой, откат и алерты — в [docs/DEPLOY.md](docs/DEPLOY.md).

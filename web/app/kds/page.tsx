@@ -17,6 +17,8 @@ const NEXT: Partial<Record<PrepStatus, { to: PrepStatus; label: MessageKey }>> =
 
 const COLUMNS: PrepStatus[] = ["NEW", "PREPARING", "READY"];
 const RECONNECT_MS = 5_000;
+// the server sends a heartbeat every 25 s; two missed beats mean the stream died without telling us
+const SILENCE_MS = 60_000;
 
 export default function KdsPage() {
   const t = useT();
@@ -45,13 +47,23 @@ export default function KdsPage() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
 
+    let lastSeen = Date.now();
+
     const connect = () => {
+      lastSeen = Date.now();
       source = new EventSource("/api/v1/kds/stream");
       source.onopen = () => {
+        lastSeen = Date.now();
         setStale(false);
         void reload();
       };
-      source.addEventListener("ticket.changed", () => void reload());
+      source.addEventListener("ticket.changed", () => {
+        lastSeen = Date.now();
+        void reload();
+      });
+      source.addEventListener("heartbeat", () => {
+        lastSeen = Date.now();
+      });
       source.onerror = () => {
         setStale(true);
         if (source?.readyState === EventSource.CLOSED && !stopped) {
@@ -69,15 +81,32 @@ export default function KdsPage() {
       };
     };
 
+    // a silent network drop leaves the stream "open" with nothing arriving: reopen it and take a fresh snapshot
+    const restart = () => {
+      if (stopped) return;
+      clearTimeout(timer);
+      source?.close();
+      connect();
+    };
+    const watchdog = setInterval(() => {
+      if (Date.now() - lastSeen > SILENCE_MS) {
+        setStale(true);
+        restart();
+      }
+    }, 10_000);
+
     const onFocus = () => void reload();
     void reload();
     connect();
     window.addEventListener("focus", onFocus);
+    window.addEventListener("online", restart);
     return () => {
       stopped = true;
       clearTimeout(timer);
+      clearInterval(watchdog);
       source?.close();
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", restart);
     };
   }, [me, reload, router]);
 
