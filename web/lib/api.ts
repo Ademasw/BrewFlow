@@ -1,3 +1,5 @@
+import type { UpsellSuggestion } from "./analytics";
+
 // Same-origin client for /api/v1. The CSRF token lives in memory only: no secret goes to web storage.
 
 export type ErrorBody = {
@@ -157,6 +159,7 @@ export type Quote = {
   total: string;
   createdAt: string;
   expiresAt: string;
+  suggestedAddOns?: UpsellSuggestion[];
 };
 export type Order = {
   id: string;

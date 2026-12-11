@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell, Notice } from "@/components/AdminShell";
+import type { AnalyticsOverview } from "@/lib/analytics";
 import { MONEY, errorText, isStale, type AdminCatalog, type AdminCategory, type AdminGroup, type AdminItem, type AdminOption } from "@/lib/admin";
 import { api } from "@/lib/api";
 import { useT, useTr } from "@/lib/i18n";
@@ -14,13 +15,16 @@ export default function MenuAdminPage() {
   const t = useT();
   const me = useMe(["ADMIN"]);
   const [catalog, setCatalog] = useState<AdminCatalog | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
   const [notice, setNotice] = useState<{ kind: "error" | "ok" | "warn"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => api.get<AdminCatalog>("/admin/menu").then(setCatalog), []);
 
   useEffect(() => {
-    if (me) load().catch((e) => setNotice({ kind: "error", text: errorText(e, t("offline")) }));
+    if (!me) return;
+    load().catch((e) => setNotice({ kind: "error", text: errorText(e, t("offline")) }));
+    api.get<AnalyticsOverview>("/admin/analytics/overview").then(setAnalytics).catch(() => undefined);
   }, [me, load, t]);
 
   // every write sends the revision it saw; a stale one reloads the menu (409 MENU_CHANGED)
@@ -52,6 +56,42 @@ export default function MenuAdminPage() {
     <AdminShell me={me} title={tr("Меню", "Menu")}>
       <div className="flex flex-col gap-6">
         {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
+        {analytics && analytics.forecasts.length > 0 && (
+          <section className="card border-amber-300 bg-amber-50/70">
+            <h2 className="font-semibold text-amber-950">
+              {tr("Прогноз расхода на ближайшие 4 часа (PySpark GBTRegressor)", "Next 4-Hour Shift Demand Forecast (PySpark GBTRegressor)")}
+            </h2>
+            <p className="mt-1 text-xs text-stone-600">
+              {tr(
+                "Рекомендуется заранее включить флаг «мало» (low_stock_flag) для позиций, у которых остаток ниже прогноза.",
+                "Toggle low_stock_flag before rush on items whose ingredients are predicted to run low.",
+              )}
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {analytics.forecasts.map((f) => (
+                <div
+                  key={f.ingredientCode}
+                  className={`rounded-lg border p-2.5 text-sm ${
+                    f.recommendLowStock ? "border-rose-400 bg-rose-50" : "border-stone-200 bg-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium">{f.ingredientTitle}</span>
+                    {f.recommendLowStock && (
+                      <span className="rounded bg-rose-700 px-1.5 py-0.5 text-xs font-bold text-white">
+                        {tr("Мало скоро", "Low soon")}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-stone-700">
+                    4h: {f.predictedDemand} {f.unit} · {tr("Остаток", "Stock")}: {f.currentStock} {f.unit} · ~
+                    {f.hoursUntilDepletion.toFixed(1)}h
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <p className="text-sm text-stone-600">
           {tr("Позиции не удаляются, а отключаются: старые заказы хранят свои цены. Изменение цены влияет только на новые расчёты.",
             "Rows are disabled, never deleted: past orders keep their prices. A price change affects new quotes only.")}

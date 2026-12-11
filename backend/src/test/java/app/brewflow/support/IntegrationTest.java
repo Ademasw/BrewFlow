@@ -50,7 +50,8 @@ public abstract class IntegrationTest {
     @BeforeEach
     void resetDatabase() {
         jdbc.sql("""
-                truncate table audit_event, order_correction, external_action_exception, idempotency_record,
+                truncate table ml_upsell_rule, ml_demand_forecast, ml_model_run,
+                    audit_event, order_correction, external_action_exception, idempotency_record,
                     payment_record, order_line_modifier, order_line, orders, human_no_counter, order_quote, shift,
                     menu_item_modifier_group, modifier_option, modifier_group, menu_item, category, staff_user cascade
                 """).update();

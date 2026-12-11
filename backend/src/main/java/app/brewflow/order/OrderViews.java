@@ -1,5 +1,6 @@
 package app.brewflow.order;
 
+import app.brewflow.analytics.AnalyticsViews.UpsellSuggestion;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -11,7 +12,8 @@ public final class OrderViews {
     }
 
     public record Quote(UUID quoteId, String quoteRef, String currency, List<Line> lines, String total,
-                        OffsetDateTime createdAt, OffsetDateTime expiresAt, String note) {
+                        OffsetDateTime createdAt, OffsetDateTime expiresAt, String note,
+                        List<UpsellSuggestion> suggestedAddOns) {
     }
 
     public record Order(UUID id, int humanNo, UUID quoteId, String quoteRef, UUID cashierId, UUID createdBy,

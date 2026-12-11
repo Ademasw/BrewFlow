@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import app.brewflow.analytics.UpsellService;
 import app.brewflow.common.ApiException;
 import app.brewflow.common.ErrorCode;
 import app.brewflow.common.Json;
@@ -55,12 +56,15 @@ public class OrderController {
     private final OrderService orders;
     private final OrderReadService reads;
     private final Json json;
+    private final UpsellService upsell;
 
-    public OrderController(QuoteService quotes, OrderService orders, OrderReadService reads, Json json) {
+    public OrderController(QuoteService quotes, OrderService orders, OrderReadService reads, Json json,
+                           UpsellService upsell) {
         this.quotes = quotes;
         this.orders = orders;
         this.reads = reads;
         this.json = json;
+        this.upsell = upsell;
     }
 
     @Operation(summary = "Price a cart on the server: 201 quote with quoteRef, valid 10 minutes")
@@ -75,8 +79,10 @@ public class OrderController {
                         .map(m -> new Modifier(m.optionId(), m.groupTitle(), m.title(), Money.format(m.priceDelta())))
                         .toList()))
                 .toList();
+        var suggestions = upsell.suggestForCart(body.lines());
         return new Quote(row.id(), row.quoteRef(), snapshot.currency(), lines, Money.format(row.total()),
-                row.createdAt(), row.expiresAt(), "Provisional until the order is recorded. No tax line in the pilot.");
+                row.createdAt(), row.expiresAt(), "Provisional until the order is recorded. No tax line in the pilot.",
+                suggestions);
     }
 
     @Operation(summary = "Record an order from a quote (Idempotency-Key required)", responses = {

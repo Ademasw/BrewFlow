@@ -35,7 +35,7 @@ class MigrationTest {
     void cleanMigrateTwice() {
         try (ScratchDatabase db = new ScratchDatabase()) {
             Flyway flyway = flyway(db.url(), MIGRATIONS);
-            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(4);
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(5);
             assertThat(flyway.migrate().migrationsExecuted).isZero();
             assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         }

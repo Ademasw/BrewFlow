@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ClientOnly } from "@/components/ClientOnly";
 import { Shell } from "@/components/Shell";
+import type { UpsellSuggestion } from "@/lib/analytics";
 import { api, ApiError, NoResponseError, type Catalog, type MenuItem, type Quote } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { clearQuote, loadPending, saveQuote, useMe } from "@/lib/session";
@@ -44,6 +45,7 @@ function PosPageScreen() {
   const [picking, setPicking] = useState<MenuItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [suggestions, setSuggestions] = useState<UpsellSuggestion[]>([]);
   const [hasPending] = useState(() => loadPending() !== null);
 
   useEffect(() => {
@@ -61,7 +63,30 @@ function PosPageScreen() {
     () => catalog?.categories.find((c) => c.id === category)?.items ?? [],
     [catalog, category],
   );
+  const allMenuItems = useMemo(
+    () => catalog?.categories.flatMap((c) => c.items) ?? [],
+    [catalog],
+  );
   const preview = cart.reduce((sum, l) => sum + linePreview(l), 0);
+
+  useEffect(() => {
+    if (!me || cart.length === 0) return;
+    let cancelled = false;
+    api
+      .post<UpsellSuggestion[]>("/pos/upsell", {
+        lines: cart.map((l) => ({ menuItemId: l.item.id, quantity: l.quantity, optionIds: l.optionIds })),
+      })
+      .then((res) => {
+        if (!cancelled) setSuggestions(res);
+      })
+      .catch(() => {
+        if (!cancelled) setSuggestions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [me, cart]);
+  const visibleSuggestions = cart.length === 0 ? [] : suggestions;
 
   function addLine(item: MenuItem, optionIds: string[]) {
     setCart((c) => [...c, { uid: crypto.randomUUID(), item, quantity: 1, optionIds }]);
@@ -168,6 +193,37 @@ function PosPageScreen() {
             </span>
           </p>
           <p className="text-sm text-stone-600">{t("provisional")}</p>
+          {visibleSuggestions.length > 0 && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm">
+              <p className="font-semibold text-amber-900">{t("suggestedAddOn")}</p>
+              <ul className="mt-1.5 flex flex-col gap-1.5">
+                {visibleSuggestions.map((s) => {
+                  const target = allMenuItems.find((m) => m.id === s.suggestedItemId);
+                  return (
+                    <li key={s.suggestedItemId} className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-stone-900">
+                          {s.suggestedTitle}{" "}
+                          <span className="font-mono text-xs text-stone-600">+{s.suggestedPrice}</span>
+                        </p>
+                        <p className="text-xs text-amber-800">{s.reason}</p>
+                      </div>
+                      {target && (
+                        <button
+                          type="button"
+                          className="btn-secondary shrink-0 px-2 py-1 text-xs"
+                          disabled={hasPending || !target.available}
+                          onClick={() => (target.modifierGroups.length ? setPicking(target) : addLine(target, []))}
+                        >
+                          + {t("add")}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           {error && <p role="alert" className="alert">{error}</p>}
           <button
             type="button"

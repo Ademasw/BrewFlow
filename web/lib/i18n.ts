@@ -71,6 +71,8 @@ const ru = {
   EXTERNAL_CARD: "Карта (терминал)",
   EXTERNAL_QR: "QR",
   roleNoScreen: "Для вашей роли здесь нет экрана.",
+  suggestedAddOn: "Часто берут вместе",
+  addSuggested: "Добавить доп.",
 } as const;
 
 export type MessageKey = keyof typeof ru;
@@ -143,6 +145,8 @@ const en: Record<MessageKey, string> = {
   EXTERNAL_CARD: "Card (terminal)",
   EXTERNAL_QR: "QR",
   roleNoScreen: "There is no screen here for your role.",
+  suggestedAddOn: "Suggested Add-On",
+  addSuggested: "Add suggestion",
 };
 
 type Locale = "ru" | "en";

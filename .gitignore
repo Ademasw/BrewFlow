@@ -27,3 +27,9 @@ scripts/demo.env
 web/e2e/.run/
 web/test-results/
 web/playwright-report/
+
+# Analytics & PySpark MLlib
+analytics/.venv/
+analytics/data/
+analytics/spark-warehouse/
+analytics/__pycache__/
