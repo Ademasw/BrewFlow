@@ -92,7 +92,7 @@ export default function ReportsPage() {
   return (
     <AdminShell me={me} title={tr("Отчёты и аналитика", "Reports & Analytics")}>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-line pb-3">
           <button
             type="button"
             className={tab === "daily" ? "btn-primary" : "btn-secondary"}
@@ -121,7 +121,7 @@ export default function ReportsPage() {
             <DateField label={tr("Бизнес-дата", "Business date")} value={date} onChange={setPicked} />
             {error && <Notice kind="error">{error}</Notice>}
             {report && <ReportView report={report} />}
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted">
               {tr(
                 "Учебные (TRAINING) оплаты в суммы не входят. Подтверждённая отмена убирает всю сумму заказа; ожидающая — нет.",
                 "TRAINING payments are excluded. A confirmed void removes the full order amount; a pending one does not.",
@@ -138,7 +138,7 @@ export default function ReportsPage() {
                 <h2 className="text-lg font-semibold">
                   {tr("Аналитика в реальном времени + PySpark MLlib (Parquet DWH)", "Live Analytics + PySpark MLlib (Parquet DWH)")}
                 </h2>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-muted">
                   {tr(
                     "Графики строятся из актуальных заказов в PostgreSQL; ML-модели обучаются на Parquet DWH.",
                     "Charts reflect live PostgreSQL orders; ML models train on Parquet DWH (historical + live ETL).",
@@ -156,17 +156,17 @@ export default function ReportsPage() {
               <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="card">
-                    <p className="text-xs text-stone-500">{tr("Всего заказов в БД", "Live DB Orders")}</p>
+                    <p className="text-xs text-muted">{tr("Всего заказов в БД", "Live DB Orders")}</p>
                     <p className="font-mono text-2xl font-bold">{overview.liveOrderCount}</p>
                   </div>
                   <div className="card">
-                    <p className="text-xs text-stone-500">{tr("Выручка", "Live Revenue")}</p>
+                    <p className="text-xs text-muted">{tr("Выручка", "Live Revenue")}</p>
                     <p className="font-mono text-2xl font-bold">
                       {overview.liveRevenueTotal.toFixed(2)} <span className="text-sm font-normal">{currency}</span>
                     </p>
                   </div>
                   <div className="card">
-                    <p className="text-xs text-stone-500">{tr("Средний чек", "Avg Ticket")}</p>
+                    <p className="text-xs text-muted">{tr("Средний чек", "Avg Ticket")}</p>
                     <p className="font-mono text-2xl font-bold">{overview.liveAvgTicket.toFixed(2)}</p>
                   </div>
                 </div>
@@ -213,7 +213,7 @@ export default function ReportsPage() {
                     <h3 className="mb-2 font-semibold">{tr("Управление остатками и пороги истощения", "Ingredient Stock & Depletion Controls")}</h3>
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-stone-200 text-xs text-stone-500">
+                        <tr className="border-b border-line text-xs text-muted">
                           <th className="py-2 pr-3">{tr("Ингредиент", "Ingredient")}</th>
                           <th className="py-2 px-3 text-right">{tr("Прогноз (4ч)", "4h Forecast")}</th>
                           <th className="py-2 px-3">{tr("Текущий остаток", "Current Stock")}</th>
@@ -223,7 +223,7 @@ export default function ReportsPage() {
                       </thead>
                       <tbody>
                         {overview.forecasts.map((f) => (
-                          <tr key={f.ingredientCode} className="border-b border-stone-100">
+                          <tr key={f.ingredientCode} className="border-b border-line">
                             <td className="py-2 pr-3 font-medium">{f.ingredientTitle}</td>
                             <td className="py-2 px-3 text-right font-mono">
                               {f.predictedDemand} {f.unit}
@@ -274,13 +274,13 @@ export default function ReportsPage() {
                       {tr("Правила допродаж POS (FPGrowth)", "POS Upsell Association Rules (FPGrowth)")}
                     </h3>
                     {overview.upsellRules.length === 0 ? (
-                      <p className="text-sm text-stone-500">
+                      <p className="text-sm text-muted">
                         {tr("Запустите PySpark обучение, чтобы заполнить правила.", "Run PySpark training to populate rules.")}
                       </p>
                     ) : (
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-stone-200 text-stone-500">
+                          <tr className="border-b border-line text-muted">
                             <th className="py-1.5 pr-2">{tr("В корзине", "If cart has")}</th>
                             <th className="py-1.5 px-2">{tr("Предложить", "Suggest")}</th>
                             <th className="py-1.5 px-2">{tr("Окно", "Window")}</th>
@@ -290,10 +290,10 @@ export default function ReportsPage() {
                         </thead>
                         <tbody>
                           {overview.upsellRules.slice(0, 12).map((r) => (
-                            <tr key={r.id} className="border-b border-stone-100">
+                            <tr key={r.id} className="border-b border-line">
                               <td className="py-1.5 pr-2 font-medium">{r.antecedentLabel}</td>
                               <td className="py-1.5 px-2">{r.consequentTitle}</td>
-                              <td className="py-1.5 px-2 font-mono text-stone-500">{r.timeWindow}</td>
+                              <td className="py-1.5 px-2 font-mono text-muted">{r.timeWindow}</td>
                               <td className="py-1.5 px-2 text-right font-mono">{(r.confidence * 100).toFixed(1)}%</td>
                               <td className="py-1.5 pl-2 text-right font-mono">{r.lift.toFixed(2)}x</td>
                             </tr>
@@ -306,19 +306,19 @@ export default function ReportsPage() {
                   <div className="card flex flex-col gap-2">
                     <h3 className="font-semibold">{tr("Метрики моделей PySpark MLlib", "PySpark MLlib Model Runs")}</h3>
                     {overview.modelRuns.length === 0 ? (
-                      <p className="text-sm text-stone-500">
+                      <p className="text-sm text-muted">
                         {tr("Нет запусков PySpark.", "No PySpark training runs recorded yet.")}
                       </p>
                     ) : (
                       <ul className="flex flex-col gap-2 text-xs">
                         {overview.modelRuns.map((run) => (
-                          <li key={run.id} className="rounded-lg border border-stone-200 bg-stone-50 p-2.5">
+                          <li key={run.id} className="rounded-lg border border-line bg-enamel p-2.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-stone-900">{run.modelKey}</span>
-                              <span className="font-mono text-stone-500">{run.datasetRows.toLocaleString()} rows</span>
+                              <span className="font-semibold text-ink">{run.modelKey}</span>
+                              <span className="font-mono text-muted">{run.datasetRows.toLocaleString()} rows</span>
                             </div>
-                            <p className="text-stone-600">{run.algorithm}</p>
-                            <p className="mt-1 break-all font-mono text-[11px] text-stone-500">
+                            <p className="text-muted">{run.algorithm}</p>
+                            <p className="mt-1 break-all font-mono text-[11px] text-muted">
                               {JSON.stringify(run.metrics)}
                             </p>
                           </li>

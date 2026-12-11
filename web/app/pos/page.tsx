@@ -109,8 +109,18 @@ function PosPageScreen() {
     }
   }
 
+  const optionTitles = (l: CartLine) =>
+    l.item.modifierGroups
+      .flatMap((g) => g.options)
+      .filter((o) => l.optionIds.includes(o.id))
+      .map((o) => o.title)
+      .join(", ");
+  const setQuantity = (uid: string, delta: number) =>
+    setCart((c) => c.map((x) => (x.uid === uid ? { ...x, quantity: Math.min(99, Math.max(1, x.quantity + delta)) } : x)));
+  const itemCount = cart.reduce((n, l) => n + l.quantity, 0);
+
   return (
-    <Shell me={me} title="POS">
+    <Shell me={me} title={t("posTab")}>
       {hasPending && (
         <div role="alert" className="alert mb-4 flex flex-wrap items-center gap-3">
           <span className="font-semibold">{t("timeoutBody")}</span>
@@ -119,21 +129,22 @@ function PosPageScreen() {
           </Link>
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-        <section>
-          <div className="mb-3 flex flex-wrap gap-2">
+      <div className="grid gap-5 lg:grid-cols-[1fr_24rem]">
+        <section className="min-w-0">
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("menu")}>
             {catalog?.categories.map((c) => (
               <button
                 key={c.id}
                 type="button"
-                className={c.id === category ? "btn-primary" : "btn-secondary"}
+                aria-pressed={c.id === category}
+                className="btn-secondary min-h-12 shrink-0 px-5 text-base"
                 onClick={() => setCategory(c.id)}
               >
                 {c.title}
               </button>
             ))}
           </div>
-          {catalog && catalog.categories.length === 0 && <p className="text-stone-500">{t("noProducts")}</p>}
+          {catalog && catalog.categories.length === 0 && <p className="text-muted">{t("noProducts")}</p>}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {items.map((item) => (
               <button
@@ -141,77 +152,85 @@ function PosPageScreen() {
                 type="button"
                 disabled={!item.available || hasPending}
                 onClick={() => (item.modifierGroups.length ? setPicking(item) : addLine(item, []))}
-                className="card flex min-h-24 flex-col items-start gap-1 text-left hover:border-stone-500 disabled:opacity-50"
+                className="group relative flex min-h-32 flex-col justify-between gap-3 rounded-2xl border border-line bg-enamel p-4 text-left transition-colors hover:border-board active:bg-white disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <span className="font-semibold break-words">{item.title}</span>
-                <span className="text-stone-600">{item.basePrice}</span>
-                {!item.available && <span className="text-sm font-bold text-rose-700">{t("soldOut")}</span>}
-                {item.available && item.lowStockFlag && (
-                  <span className="text-sm font-bold text-amber-700">{t("lowStock")}</span>
-                )}
+                <span className="text-lg leading-snug font-semibold break-words">{item.title}</span>
+                <span className="flex items-end justify-between gap-2">
+                  <span className="text-sm">
+                    {!item.available && <span className="font-bold text-rose-700">{t("soldOut")}</span>}
+                    {item.available && item.lowStockFlag && (
+                      <span className="rounded-md bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">{t("lowStock")}</span>
+                    )}
+                  </span>
+                  <span className="text-xl font-bold text-board">{item.basePrice}</span>
+                </span>
               </button>
             ))}
           </div>
         </section>
 
-        <aside className="card flex h-fit flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("cart")}</h2>
-          {cart.length === 0 && <p className="text-stone-500">{t("cartEmpty")}</p>}
-          <ul className="flex flex-col gap-2">
+        <aside className="flex h-fit flex-col rounded-2xl border border-line bg-white lg:sticky lg:top-4">
+          <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+            <h2 className="text-lg font-bold">
+              {t("cart")}
+              {itemCount > 0 && <span className="ml-2 font-medium text-muted">{itemCount}</span>}
+            </h2>
+            {cart.length > 0 && (
+              <button type="button" className="text-sm font-medium text-muted underline-offset-4 hover:underline" onClick={() => setCart([])}>
+                {t("clearCart")}
+              </button>
+            )}
+          </div>
+          {cart.length === 0 && <p className="px-4 pb-4 text-muted">{t("cartEmpty")}</p>}
+          <ul className="flex flex-col">
             {cart.map((l) => (
-              <li key={l.uid} className="rounded-lg border border-stone-200 p-2">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium break-words">{l.item.title}</span>
-                  <button type="button" className="btn-secondary" onClick={() => setCart((c) => c.filter((x) => x.uid !== l.uid))}>
-                    {t("remove")}
-                  </button>
+              <li key={l.uid} className="rule-dashed flex flex-col gap-2 px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">{l.item.title}</p>
+                    {l.optionIds.length > 0 && <p className="text-sm text-muted">{optionTitles(l)}</p>}
+                  </div>
+                  <span className="shrink-0 font-semibold">{money(linePreview(l))}</span>
                 </div>
-                {l.optionIds.length > 0 && (
-                  <p className="text-sm text-stone-600">
-                    {l.item.modifierGroups.flatMap((g) => g.options).filter((o) => l.optionIds.includes(o.id)).map((o) => o.title).join(", ")}
-                  </p>
-                )}
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="text-sm">{t("quantity")}</span>
-                  <button type="button" className="btn-secondary" aria-label="-"
-                          onClick={() => setCart((c) => c.map((x) => x.uid === l.uid ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x))}>
-                    −
-                  </button>
-                  <span className="w-8 text-center font-semibold">{l.quantity}</span>
-                  <button type="button" className="btn-secondary" aria-label="+"
-                          onClick={() => setCart((c) => c.map((x) => x.uid === l.uid ? { ...x, quantity: Math.min(99, x.quantity + 1) } : x))}>
-                    +
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1" role="group" aria-label={t("quantity")}>
+                    <button type="button" className="btn-secondary px-0 text-lg" aria-label="-" onClick={() => setQuantity(l.uid, -1)}>
+                      −
+                    </button>
+                    <span className="w-9 text-center text-lg font-bold">{l.quantity}</span>
+                    <button type="button" className="btn-secondary px-0 text-lg" aria-label="+" onClick={() => setQuantity(l.uid, 1)}>
+                      +
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-sm font-medium text-rose-700 hover:underline"
+                    onClick={() => setCart((c) => c.filter((x) => x.uid !== l.uid))}
+                  >
+                    {t("remove")}
                   </button>
                 </div>
               </li>
             ))}
           </ul>
-          <p className="flex justify-between text-lg font-semibold">
-            <span>{t("total")}</span>
-            <span>
-              ≈ {money(preview)} {catalog?.currency}
-            </span>
-          </p>
-          <p className="text-sm text-stone-600">{t("provisional")}</p>
           {visibleSuggestions.length > 0 && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm">
-              <p className="font-semibold text-amber-900">{t("suggestedAddOn")}</p>
-              <ul className="mt-1.5 flex flex-col gap-1.5">
+            <div className="rule-dashed px-4 py-3 text-sm">
+              <p className="font-semibold text-crema-dark">{t("suggestedAddOn")}</p>
+              <ul className="mt-2 flex flex-col gap-2">
                 {visibleSuggestions.map((s) => {
                   const target = allMenuItems.find((m) => m.id === s.suggestedItemId);
                   return (
                     <li key={s.suggestedItemId} className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-stone-900">
-                          {s.suggestedTitle}{" "}
-                          <span className="font-mono text-xs text-stone-600">+{s.suggestedPrice}</span>
+                        <p className="truncate font-medium">
+                          {s.suggestedTitle} <span className="text-muted">+{s.suggestedPrice}</span>
                         </p>
-                        <p className="text-xs text-amber-800">{s.reason}</p>
+                        <p className="text-xs text-muted">{s.reason}</p>
                       </div>
                       {target && (
                         <button
                           type="button"
-                          className="btn-secondary shrink-0 px-2 py-1 text-xs"
+                          className="btn-secondary shrink-0"
                           disabled={hasPending || !target.available}
                           onClick={() => (target.modifierGroups.length ? setPicking(target) : addLine(target, []))}
                         >
@@ -224,18 +243,27 @@ function PosPageScreen() {
               </ul>
             </div>
           )}
-          {error && <p role="alert" className="alert">{error}</p>}
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={cart.length === 0 || busy || hasPending}
-            onClick={() => {
-              clearQuote();
-              void getQuote();
-            }}
-          >
-            {t("getQuote")}
-          </button>
+          <div className="rule-dashed flex flex-col gap-3 bg-enamel px-4 py-4">
+            <p className="flex items-baseline justify-between gap-2">
+              <span className="font-semibold">{t("total")}</span>
+              <span className="text-2xl font-bold">
+                ≈ {money(preview)} <span className="text-base font-semibold text-muted">{catalog?.currency}</span>
+              </span>
+            </p>
+            <p className="text-sm text-muted">{t("provisional")}</p>
+            {error && <p role="alert" className="alert">{error}</p>}
+            <button
+              type="button"
+              className="btn-go w-full"
+              disabled={cart.length === 0 || busy || hasPending}
+              onClick={() => {
+                clearQuote();
+                void getQuote();
+              }}
+            >
+              {t("getQuote")}
+            </button>
+          </div>
         </aside>
       </div>
       {picking && <ModifierPicker item={picking} onCancel={() => setPicking(null)} onAdd={(ids) => addLine(picking, ids)} />}
@@ -250,6 +278,8 @@ function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: (
     const n = selected[g.id]?.length ?? 0;
     return n >= g.minSelected && n <= g.maxSelected;
   });
+  const chosen = Object.values(selected).flat();
+  const price = linePreview({ uid: "", item, quantity: 1, optionIds: chosen });
 
   function toggle(groupId: string, optionId: string, max: number) {
     setSelected((s) => {
@@ -261,36 +291,69 @@ function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: (
     });
   }
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-10 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-      <div className="card flex max-h-full w-full max-w-lg flex-col gap-4 overflow-auto">
-        <h2 className="text-lg font-semibold">{item.title}</h2>
-        {item.modifierGroups.map((g) => (
-          <fieldset key={g.id} className="flex flex-col gap-2">
-            <legend className="font-medium">
-              {g.title}{" "}
-              <span className="text-sm text-stone-500">
-                ({t("choose")} {g.minSelected === g.maxSelected ? g.minSelected : `${g.minSelected}–${g.maxSelected}`})
-              </span>
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {g.options.map((o) => {
-                const on = selected[g.id]?.includes(o.id) ?? false;
-                return (
-                  <button key={o.id} type="button" aria-pressed={on} className={on ? "btn-primary" : "btn-secondary"}
-                          onClick={() => toggle(g.id, o.id, g.maxSelected)}>
-                    {o.title} {o.priceDelta !== "0.00" && `+${o.priceDelta}`}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-        <div className="flex justify-end gap-2">
-          <button type="button" className="btn-secondary" onClick={onCancel}>{t("cancel")}</button>
-          <button type="button" className="btn-primary" disabled={!valid} onClick={() => onAdd(Object.values(selected).flat())}>
-            {t("add")}
-          </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="picker-title"
+      className="fixed inset-0 z-10 flex items-end justify-center bg-ink/50 p-3 sm:items-center"
+      onClick={(e) => e.target === e.currentTarget && onCancel()}
+    >
+      <div className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-enamel">
+        <h2 id="picker-title" className="bg-board px-5 py-4 text-xl font-bold text-white">
+          {item.title}
+        </h2>
+        <div className="flex flex-col gap-5 overflow-auto p-5">
+          {item.modifierGroups.map((g) => {
+            const n = selected[g.id]?.length ?? 0;
+            const missing = n < g.minSelected;
+            return (
+              <fieldset key={g.id} className="flex flex-col gap-2">
+                <legend className="mb-2 font-semibold">
+                  {g.title}{" "}
+                  <span className={`text-sm font-medium ${missing ? "text-crema-dark" : "text-muted"}`}>
+                    ({t("choose")} {g.minSelected === g.maxSelected ? g.minSelected : `${g.minSelected}–${g.maxSelected}`})
+                  </span>
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {[...g.options]
+                    .sort((a, b) => cents(a.priceDelta) - cents(b.priceDelta) || a.title.localeCompare(b.title))
+                    .map((o) => {
+                      const on = selected[g.id]?.includes(o.id) ?? false;
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          aria-pressed={on}
+                          className="btn-secondary min-h-12 px-4 text-base"
+                          onClick={() => toggle(g.id, o.id, g.maxSelected)}
+                        >
+                          {o.title}
+                          {o.priceDelta !== "0.00" && <span className={on ? "text-white/80" : "text-muted"}> +{o.priceDelta}</span>}
+                        </button>
+                      );
+                    })}
+                </div>
+              </fieldset>
+            );
+          })}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-line bg-white px-5 py-4">
+          <span className="text-xl font-bold">{money(price)}</span>
+          <div className="flex gap-2">
+            <button type="button" className="btn-secondary min-h-12" onClick={onCancel}>
+              {t("cancel")}
+            </button>
+            <button type="button" className="btn-primary" disabled={!valid} onClick={() => onAdd(chosen)}>
+              {t("add")}
+            </button>
+          </div>
         </div>
       </div>
     </div>

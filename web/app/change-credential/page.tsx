@@ -47,7 +47,7 @@ export default function ChangeCredentialPage() {
           <span className="text-sm font-medium">{t("next")}</span>
           <input className="field" type="password" autoComplete="new-password" value={next}
                  onChange={(e) => setNext(e.target.value)} required />
-          <span className="text-xs text-stone-500">PIN: 6 digits · admin password: 12+ characters</span>
+          <span className="text-xs text-muted">PIN: 6 digits · admin password: 12+ characters</span>
         </label>
         {error && <p role="alert" className="alert">{error}</p>}
         <button className="btn-primary">{t("save")}</button>

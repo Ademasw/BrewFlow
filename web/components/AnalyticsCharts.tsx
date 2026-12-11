@@ -40,11 +40,11 @@ export function BarChart({
     <div className="card flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h3 className="font-semibold text-stone-900">{title}</h3>
-          {subtitle && <p className="text-xs text-stone-500">{subtitle}</p>}
+          <h3 className="font-semibold text-ink">{title}</h3>
+          {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
         </div>
         {hovered !== null && data[hovered] && (
-          <span className="rounded bg-stone-100 px-2 py-0.5 font-mono text-xs font-semibold text-stone-800">
+          <span className="rounded bg-enamel px-2 py-0.5 font-mono text-xs font-semibold text-ink">
             {data[hovered].label}: {data[hovered].value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
             {valueSuffix}
             {data[hovered].hint ? ` · ${data[hovered].hint}` : ""}
@@ -53,7 +53,7 @@ export function BarChart({
       </div>
 
       {data.length === 0 ? (
-        <p className="py-8 text-center text-sm text-stone-500">{emptyText}</p>
+        <p className="py-8 text-center text-sm text-muted">{emptyText}</p>
       ) : (
         <svg viewBox={`0 0 ${width} ${height}`} className="h-56 w-full overflow-visible" role="img" aria-label={title}>
           {[0, 0.25, 0.5, 0.75, 1].map((t) => {
@@ -130,7 +130,7 @@ export function StockDepletionChart({
 }) {
   return (
     <div className="card flex flex-col gap-3">
-      <h3 className="font-semibold text-stone-900">{title}</h3>
+      <h3 className="font-semibold text-ink">{title}</h3>
       <div className="flex flex-col gap-3">
         {items.map((item) => {
           const maxScale = Math.max(item.currentStock, item.predictedDemand, 1);
@@ -139,15 +139,15 @@ export function StockDepletionChart({
           return (
             <div key={item.code} className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-medium text-stone-800">{item.label}</span>
-                <span className="font-mono text-xs text-stone-600">
+                <span className="font-medium text-ink">{item.label}</span>
+                <span className="font-mono text-xs text-muted">
                   4h: <b>{item.predictedDemand}</b> {item.unit} / Stock: <b>{item.currentStock}</b> {item.unit} ·{" "}
                   <span className={item.recommendLowStock ? "font-bold text-rose-700" : "text-emerald-700"}>
                     ~{item.hoursUntilDepletion.toFixed(1)}h left
                   </span>
                 </span>
               </div>
-              <div className="relative h-3 w-full overflow-hidden rounded-full bg-stone-100">
+              <div className="relative h-3 w-full overflow-hidden rounded-full bg-enamel">
                 <div
                   className="absolute inset-y-0 left-0 rounded-full bg-emerald-200"
                   style={{ width: `${stockPct}%` }}

@@ -15,5 +15,5 @@ export default function Home() {
         if (e instanceof ApiError && e.status === 401) router.replace("/login");
       });
   }, [router]);
-  return <p className="p-8 text-stone-500">BrewFlow…</p>;
+  return <p className="p-8 text-muted">BrewFlow…</p>;
 }

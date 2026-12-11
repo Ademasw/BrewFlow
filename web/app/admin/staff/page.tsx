@@ -72,7 +72,7 @@ export default function StaffPage() {
         {staff && (
           <div className="card overflow-x-auto">
             <table className="w-full [&_td]:px-2 [&_th]:px-2 min-w-[44rem] text-sm">
-              <thead className="text-left text-stone-500">
+              <thead className="text-left text-muted">
                 <tr>
                   <th className="py-1">{tr("Логин", "Login")}</th>
                   <th>{tr("Имя", "Name")}</th>
@@ -97,7 +97,7 @@ export default function StaffPage() {
             </table>
           </div>
         )}
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           {tr("Последнего активного админа нельзя отключить или понизить. Сброс PIN — единственный способ разблокировать учётную запись.",
             "The last active admin cannot be disabled or demoted. A credential reset is the only way to unlock an account.")}
         </p>
@@ -159,8 +159,8 @@ function StaffRow({ staff, self, busy, roleLabel, onPatch, onReset }: {
   const [role, setRole] = useState<Role>(staff.role);
   const dirty = name.trim() !== staff.displayName || role !== staff.role;
   return (
-    <tr className={`border-t border-stone-100 ${staff.active ? "" : "opacity-60"}`}>
-      <td className="py-2 font-mono">{staff.login}{self && <span className="ml-1 text-xs text-stone-500">({tr("вы", "you")})</span>}</td>
+    <tr className={`border-t border-line ${staff.active ? "" : "opacity-60"}`}>
+      <td className="py-2 font-mono">{staff.login}{self && <span className="ml-1 text-xs text-muted">({tr("вы", "you")})</span>}</td>
       <td><input className="field w-48" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></td>
       <td>
         <select className="field w-36" value={role} onChange={(e) => setRole(e.target.value as Role)}>
@@ -168,7 +168,7 @@ function StaffRow({ staff, self, busy, roleLabel, onPatch, onReset }: {
         </select>
       </td>
       <td className="text-xs">
-        <span className={staff.active ? "font-semibold text-emerald-700" : "font-semibold text-stone-500"}>
+        <span className={staff.active ? "font-semibold text-emerald-700" : "font-semibold text-muted"}>
           {staff.active ? tr("активен", "active") : tr("отключён", "disabled")}
         </span>
         {staff.locked && <span className="ml-1 font-semibold text-rose-700">· {tr("заблокирован", "locked")}</span>}

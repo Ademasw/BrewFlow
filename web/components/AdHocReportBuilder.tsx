@@ -152,7 +152,7 @@ export function AdHocReportBuilder({
             <h2 className="text-lg font-semibold">
               {tr("Конструктор Ad-Hoc отчётов (живые данные БД)", "Dynamic Ad-Hoc Report Builder (Live DB)")}
             </h2>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted">
               {tr(
                 "Строится напрямую по актуальным заказам и модификаторам в PostgreSQL.",
                 "Queries live orders, lines, and modifiers in real time.",
@@ -160,7 +160,7 @@ export function AdHocReportBuilder({
             </p>
           </div>
           {report && (
-            <span className="font-mono text-xs text-stone-500">
+            <span className="font-mono text-xs text-muted">
               {tr("Сформировано", "Generated")}: {new Date(report.generatedAt).toLocaleTimeString()}
             </span>
           )}
@@ -168,15 +168,15 @@ export function AdHocReportBuilder({
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Дата с", "From date")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Дата с", "From date")}</span>
             <input type="date" className="field" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Дата по", "To date")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Дата по", "To date")}</span>
             <input type="date" className="field" value={toDate} onChange={(e) => setToDate(e.target.value)} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Группировка", "Group by")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Группировка", "Group by")}</span>
             <select className="field" value={groupBy} onChange={(e) => setGroupBy(e.target.value as AdHocGroupBy)}>
               <option value="DAY">{tr("По дням", "By Day")}</option>
               <option value="HOUR">{tr("По часам", "By Hour of Day")}</option>
@@ -188,7 +188,7 @@ export function AdHocReportBuilder({
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Метрика графика", "Chart metric")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Метрика графика", "Chart metric")}</span>
             <select className="field" value={metric} onChange={(e) => setMetric(e.target.value as ChartMetric)}>
               <option value="revenue">{tr("Выручка", "Revenue")}</option>
               <option value="orderCount">{tr("Заказы", "Orders")}</option>
@@ -197,7 +197,7 @@ export function AdHocReportBuilder({
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Категория", "Category")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Категория", "Category")}</span>
             <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">{tr("Все категории", "All categories")}</option>
               {categories.map((c) => (
@@ -206,7 +206,7 @@ export function AdHocReportBuilder({
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{tr("Оплата", "Payment method")}</span>
+            <span className="text-xs font-medium text-muted">{tr("Оплата", "Payment method")}</span>
             <select className="field" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
               <option value="">{tr("Все способы", "All methods")}</option>
               <option value="CASH">CASH</option>
@@ -250,21 +250,21 @@ export function AdHocReportBuilder({
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="card">
-              <p className="text-xs text-stone-500">{tr("Заказов", "Orders")}</p>
+              <p className="text-xs text-muted">{tr("Заказов", "Orders")}</p>
               <p className="font-mono text-2xl font-bold">{report.totalOrders}</p>
             </div>
             <div className="card">
-              <p className="text-xs text-stone-500">{tr("Позиций", "Items")}</p>
+              <p className="text-xs text-muted">{tr("Позиций", "Items")}</p>
               <p className="font-mono text-2xl font-bold">{report.totalItems}</p>
             </div>
             <div className="card">
-              <p className="text-xs text-stone-500">{tr("Выручка", "Revenue")}</p>
+              <p className="text-xs text-muted">{tr("Выручка", "Revenue")}</p>
               <p className="font-mono text-2xl font-bold">
                 {report.totalRevenue.toFixed(2)} <span className="text-sm font-normal">{currency}</span>
               </p>
             </div>
             <div className="card">
-              <p className="text-xs text-stone-500">{tr("Средний чек", "Avg ticket")}</p>
+              <p className="text-xs text-muted">{tr("Средний чек", "Avg ticket")}</p>
               <p className="font-mono text-2xl font-bold">{report.avgTicket.toFixed(2)}</p>
             </div>
           </div>
@@ -280,7 +280,7 @@ export function AdHocReportBuilder({
           <div className="card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-xs text-stone-500">
+                <tr className="border-b border-line text-xs text-muted">
                   <th className="py-2 pr-3">{tr("Группа", "Group")}</th>
                   <th className="py-2 px-3 text-right">{tr("Заказы", "Orders")}</th>
                   <th className="py-2 px-3 text-right">{tr("Позиции", "Items")}</th>
@@ -292,13 +292,13 @@ export function AdHocReportBuilder({
               <tbody>
                 {report.rows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-stone-500">
+                    <td colSpan={6} className="py-6 text-center text-muted">
                       {tr("Нет данных для выбранных фильтров.", "No rows for the selected filters.")}
                     </td>
                   </tr>
                 ) : (
                   report.rows.map((r) => (
-                    <tr key={r.groupKey} className="border-b border-stone-100">
+                    <tr key={r.groupKey} className="border-b border-line">
                       <td className="py-2 pr-3 font-medium">{r.label}</td>
                       <td className="py-2 px-3 text-right font-mono">{r.orderCount}</td>
                       <td className="py-2 px-3 text-right font-mono">{r.itemQuantity}</td>

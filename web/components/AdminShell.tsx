@@ -21,15 +21,27 @@ export function AdminShell({ me, title, children }: { me: Me | null; title: stri
   ];
   return (
     <Shell me={me} title={title}>
-      <nav className="mb-4 flex flex-wrap gap-2" aria-label={tr("Разделы админки", "Admin sections")}>
-        {links.map(([href, label]) => (
-          <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}
-                className={path.startsWith(href) ? "btn-primary" : "btn-secondary"}>
-            {label}
-          </Link>
-        ))}
+      <nav
+        className="-mx-4 -mt-4 mb-5 flex gap-1 overflow-x-auto border-b border-line bg-enamel px-4 [scrollbar-width:none] md:-mx-5 md:-mt-5 md:px-5"
+        aria-label={tr("Разделы админки", "Admin sections")}
+      >
+        {links.map(([href, label]) => {
+          const here = path.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={here ? "page" : undefined}
+              className={`-mb-px inline-flex min-h-12 shrink-0 items-center border-b-[3px] px-3 text-sm font-semibold transition-colors ${
+                here ? "border-crema text-ink" : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              {label}
+            </Link>
+          );
+        })}
       </nav>
-      {me ? children : <p className="text-stone-500">…</p>}
+      {me ? <div className="mx-auto max-w-6xl">{children}</div> : <p className="text-muted">…</p>}
     </Shell>
   );
 }
@@ -41,7 +53,7 @@ export function Notice({ kind, children }: { kind: "error" | "ok" | "warn"; chil
     warn: "border-amber-400 bg-amber-50 text-amber-950",
   }[kind];
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={`rounded-lg border-2 p-3 ${style}`}>
+    <div role={kind === "error" ? "alert" : "status"} className={`rounded-xl border-2 p-3 ${style}`}>
       {children}
     </div>
   );

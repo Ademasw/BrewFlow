@@ -61,7 +61,7 @@ export default function MenuAdminPage() {
             <h2 className="font-semibold text-amber-950">
               {tr("Прогноз расхода на ближайшие 4 часа (PySpark GBTRegressor)", "Next 4-Hour Shift Demand Forecast (PySpark GBTRegressor)")}
             </h2>
-            <p className="mt-1 text-xs text-stone-600">
+            <p className="mt-1 text-xs text-muted">
               {tr(
                 "Рекомендуется заранее включить флаг «мало» (low_stock_flag) для позиций, у которых остаток ниже прогноза.",
                 "Toggle low_stock_flag before rush on items whose ingredients are predicted to run low.",
@@ -72,7 +72,7 @@ export default function MenuAdminPage() {
                 <div
                   key={f.ingredientCode}
                   className={`rounded-lg border p-2.5 text-sm ${
-                    f.recommendLowStock ? "border-rose-400 bg-rose-50" : "border-stone-200 bg-white"
+                    f.recommendLowStock ? "border-rose-400 bg-rose-50" : "border-line bg-white"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -83,7 +83,7 @@ export default function MenuAdminPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-mono text-xs text-stone-700">
+                  <p className="mt-1 font-mono text-xs text-muted">
                     4h: {f.predictedDemand} {f.unit} · {tr("Остаток", "Stock")}: {f.currentStock} {f.unit} · ~
                     {f.hoursUntilDepletion.toFixed(1)}h
                   </p>
@@ -92,7 +92,7 @@ export default function MenuAdminPage() {
             </div>
           </section>
         )}
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           {tr("Позиции не удаляются, а отключаются: старые заказы хранят свои цены. Изменение цены влияет только на новые расчёты.",
             "Rows are disabled, never deleted: past orders keep their prices. A price change affects new quotes only.")}
         </p>
@@ -166,7 +166,7 @@ function CategoryRow({ category, run, busy }: { category: AdminCategory; run: Ru
         {tr("Сохранить", "Save")}
       </button>
       <Toggle on={category.active} disabled={busy} label={tr("активна", "active")} onChange={(v) => void patch({ active: v })} />
-      <span className="text-xs text-stone-400">{category.items.length} {tr("поз.", "items")}</span>
+      <span className="text-xs text-muted">{category.items.length} {tr("поз.", "items")}</span>
     </li>
   );
 }
@@ -195,7 +195,7 @@ function ItemsSection({ category, catalog, groups, run, busy }: {
       <h2 className="text-lg font-semibold">
         {category.title} {!category.active && <span className="text-sm text-rose-700">({tr("отключена", "disabled")})</span>}
       </h2>
-      <ul className="flex flex-col divide-y divide-stone-100">
+      <ul className="flex flex-col divide-y divide-line">
         {category.items.map((item) => (
           <ItemRow key={`${item.id}:${item.revision}`} item={item} catalog={catalog} groups={groups} run={run} busy={busy} />
         ))}
@@ -248,13 +248,13 @@ function ItemRow({ item, catalog, groups, run, busy }: {
         <Toggle on={item.available} disabled={busy} label={tr("в наличии", "available")} onChange={(v) => void patch({ available: v })} />
         <Toggle on={item.lowStockFlag} disabled={busy} label={tr("мало", "low stock")} onChange={(v) => void patch({ lowStockFlag: v })} />
         <Toggle on={item.active} disabled={busy} label={tr("активна", "active")} onChange={(v) => void patch({ active: v })} />
-        <span className="text-xs text-stone-500">{item.modifierGroups.map((g) => g.title).join(", ")}</span>
+        <span className="text-xs text-muted">{item.modifierGroups.map((g) => g.title).join(", ")}</span>
         <button type="button" className="btn-secondary ml-auto" onClick={() => setEditing((v) => !v)}>
           {editing ? tr("Скрыть", "Hide") : tr("Изменить", "Edit")}
         </button>
       </div>
       {editing && (
-        <div className="flex flex-col gap-2 rounded-lg bg-stone-50 p-3">
+        <div className="flex flex-col gap-2 rounded-lg bg-enamel p-3">
           <div className="flex flex-wrap gap-2">
             <input className="field max-w-xs" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
             <input className="field w-32 font-mono" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
@@ -298,7 +298,7 @@ function GroupsSection({ groups, run, busy }: { groups: AdminGroup[]; run: Run; 
   return (
     <section className="card flex flex-col gap-4">
       <h2 className="text-lg font-semibold">{tr("Модификаторы", "Modifiers")}</h2>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-muted">
         {tr("«от–до» — сколько вариантов гость обязан и может выбрать. Доплата не может быть отрицательной.",
           "“min–max” is how many choices are required and allowed. A surcharge cannot be negative.")}
       </p>
@@ -335,7 +335,7 @@ function GroupBlock({ group, run, busy }: { group: AdminGroup; run: Run; busy: b
   }
 
   return (
-    <div className={`rounded-lg border border-stone-200 p-3 ${group.active ? "" : "opacity-60"}`}>
+    <div className={`rounded-lg border border-line p-3 ${group.active ? "" : "opacity-60"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <input className="field max-w-xs font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
         <span className="text-sm">{tr("от", "min")}</span>

@@ -37,31 +37,49 @@ export default function LoginPage() {
 
   return (
     <Shell me={null} title={t("signIn")}>
-      <form onSubmit={submit} className="card mx-auto mt-8 flex max-w-sm flex-col gap-4">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{t("login")}</span>
-          <input className="field" autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} required />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{t("credential")}</span>
-          <input
-            className="field"
-            type="password"
-            autoComplete="current-password"
-            value={credential}
-            onChange={(e) => setCredential(e.target.value)}
-            required
-          />
-        </label>
-        {error && (
-          <p role="alert" className="alert">
-            {error}
+      <div className="mx-auto mt-6 grid max-w-3xl overflow-hidden rounded-3xl border border-line bg-enamel md:mt-12 md:grid-cols-[1fr_1.1fr]">
+        <div className="flex flex-col justify-between gap-6 bg-board p-8 text-white">
+          <p className="font-display text-4xl leading-none font-extrabold tracking-tight md:text-5xl">
+            Brew
+            <br />
+            Flow
           </p>
-        )}
-        <button className="btn-primary" disabled={busy}>
-          {t("signIn")}
-        </button>
-      </form>
+          <p className="max-w-[22ch] text-white/75">{t("loginTagline")}</p>
+        </div>
+        <form onSubmit={submit} className="flex flex-col gap-4 p-6 md:p-8">
+          <h1 className="text-2xl font-bold">{t("signIn")}</h1>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t("login")}</span>
+            <input
+              className="field"
+              autoComplete="username"
+              autoCapitalize="none"
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              required
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t("credential")}</span>
+            <input
+              className="field tracking-widest"
+              type="password"
+              autoComplete="current-password"
+              value={credential}
+              onChange={(e) => setCredential(e.target.value)}
+              required
+            />
+          </label>
+          {error && (
+            <p role="alert" className="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn-primary mt-2" disabled={busy}>
+            {t("signIn")}
+          </button>
+        </form>
+      </div>
     </Shell>
   );
 }

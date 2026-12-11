@@ -56,12 +56,12 @@ export default function AuditPage() {
     <AdminShell me={me} title={tr("Аудит", "Audit")}>
       <div className="flex flex-col gap-4">
         {error && <Notice kind="error">{error}</Notice>}
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           {tr("Журнал только дополняется. PIN, пароли и токены в него не пишутся.", "The log is append-only. PINs, passwords and tokens are never written to it.")}
         </p>
         <div className="card overflow-x-auto">
           <table className="w-full [&_td]:px-2 [&_th]:px-2 min-w-[44rem] text-sm">
-            <thead className="text-left text-stone-500">
+            <thead className="text-left text-muted">
               <tr>
                 <th className="py-1">{tr("Время", "Time")}</th>
                 <th>{tr("Кто", "Actor")}</th>
@@ -71,11 +71,11 @@ export default function AuditPage() {
             </thead>
             <tbody>
               {events.map((e) => (
-                <tr key={e.id} className="border-t border-stone-100 align-top">
+                <tr key={e.id} className="border-t border-line align-top">
                   <td className="py-1 whitespace-nowrap">{new Date(e.createdAt).toLocaleString()}</td>
                   <td>{e.actorId ? (names[e.actorId] ?? e.actorId.slice(0, 8)) : "—"}</td>
                   <td className="font-mono text-xs">{e.eventType}</td>
-                  <td className="font-mono text-xs break-all text-stone-600">
+                  <td className="font-mono text-xs break-all text-muted">
                     {Object.keys(e.metadata).length > 0 ? JSON.stringify(e.metadata) : ""}
                   </td>
                 </tr>

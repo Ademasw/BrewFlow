@@ -108,7 +108,7 @@ export default function ShiftsPage() {
               <button className="btn-primary" disabled={busy || !MONEY.test(counted.trim())}>
                 {tr("Закрыть смену", "Close shift")}
               </button>
-              <p className="w-full text-sm text-stone-600">
+              <p className="w-full text-sm text-muted">
                 {tr("Смена закрывается один раз. Расхождение = пересчитано − наличные по учёту.",
                   "A shift closes once. Variance = counted − recorded cash.")}
               </p>
@@ -120,7 +120,7 @@ export default function ShiftsPage() {
           <section className="card">
             <h2 className="mb-2 font-semibold">{tr("Последние смены", "Recent shifts")}</h2>
             <table className="w-full [&_td]:px-2 [&_th]:px-2 text-sm">
-              <thead className="text-left text-stone-500">
+              <thead className="text-left text-muted">
                 <tr>
                   <th className="py-1">{tr("Дата", "Date")}</th>
                   <th>{tr("Статус", "Status")}</th>
@@ -131,7 +131,7 @@ export default function ShiftsPage() {
               </thead>
               <tbody>
                 {shifts.map((s) => (
-                  <tr key={s.id} className="border-t border-stone-100">
+                  <tr key={s.id} className="border-t border-line">
                     <td className="py-1">{s.businessDate}</td>
                     <td className={s.status === "OPEN" ? "font-bold text-emerald-700" : ""}>
                       {s.status === "OPEN" ? tr("ОТКРЫТА", "OPEN") : tr("ЗАКРЫТА", "CLOSED")}

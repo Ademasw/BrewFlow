@@ -69,74 +69,117 @@ function ConfirmExternalActionPageScreen() {
   if (outcome?.kind === "expired") {
     return (
       <Shell me={me} title={t("confirmTitle")}>
-        <div role="alert" className="alert mx-auto max-w-lg">
-          <h1 className="text-xl font-bold">{t("expiredTitle")}</h1>
+        <div role="alert" className="alert mx-auto mt-4 max-w-lg p-6">
+          <h1 className="text-2xl font-bold">{t("expiredTitle")}</h1>
           <p className="mt-2">{t("expiredBody")}</p>
-          <p className="mt-3 font-mono text-4xl font-bold tracking-widest">{outcome.quoteRef}</p>
+          <p className="mt-4 rounded-xl bg-white py-3 text-center font-mono text-4xl font-bold tracking-widest">{outcome.quoteRef}</p>
         </div>
       </Shell>
     );
   }
 
+  const step = (n: number, label: string) => (
+    <span className="flex items-center gap-3 font-semibold">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-board text-sm text-white">{n}</span>
+      {label}
+    </span>
+  );
+
   return (
     <Shell me={me} title={t("confirmTitle")}>
       {!quote ? (
-        <p className="text-stone-500">
-          <Link className="underline" href="/pos">POS</Link>
+        <p className="text-muted">
+          <Link className="underline" href="/pos">
+            {t("posTab")}
+          </Link>
         </p>
       ) : (
-        <div className="card mx-auto flex max-w-lg flex-col gap-4">
-          <h1 className="text-xl font-semibold">{t("confirmTitle")}</h1>
-          <p className="text-sm text-stone-600">
-            {t("quoteRef")}: <span className="font-mono font-bold">{quote.quoteRef}</span> · {t("expiresAt")}{" "}
-            {new Date(quote.expiresAt).toLocaleTimeString()}
-          </p>
-          <ul className="flex flex-col gap-1">
-            {quote.lines.map((l) => (
-              <li key={l.lineNo} className="flex justify-between gap-2">
-                <span className="break-words">
-                  {l.quantity} × {l.title}
-                  {l.modifiers.length > 0 && <span className="text-stone-500"> ({l.modifiers.map((m) => m.title).join(", ")})</span>}
-                </span>
-                <span>{l.lineTotal}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="flex justify-between border-t border-stone-200 pt-2 text-2xl font-bold">
-            <span>{t("total")}</span>
-            <span>{quote.total} {quote.currency}</span>
-          </p>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="font-medium">{t("method")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {methods.map((m) => (
-                <button key={m} type="button" aria-pressed={chosen === m} className={chosen === m ? "btn-primary" : "btn-secondary"}
-                        onClick={() => setMethod(m)}>
-                  {t(m as "CASH")}
-                </button>
+        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-[1fr_1.15fr]">
+          <section className="flex h-fit flex-col rounded-2xl border border-line bg-white">
+            <div className="px-5 pt-5 pb-3">
+              <h1 className="text-xl font-bold">{t("confirmTitle")}</h1>
+              <p className="mt-1 text-sm text-muted">
+                {t("quoteRef")} <span className="font-mono font-bold text-ink">{quote.quoteRef}</span>
+                <span className="mx-2">/</span>
+                {t("expiresAt")} {new Date(quote.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </p>
+            </div>
+            <ul className="flex flex-col">
+              {quote.lines.map((l) => (
+                <li key={l.lineNo} className="rule-dashed flex justify-between gap-3 px-5 py-2.5">
+                  <span className="min-w-0 break-words">
+                    <span className="font-semibold">
+                      {l.quantity} × {l.title}
+                    </span>
+                    {l.modifiers.length > 0 && (
+                      <span className="block text-sm text-muted">{l.modifiers.map((m) => m.title).join(", ")}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0">{l.lineTotal}</span>
+                </li>
               ))}
+            </ul>
+            <p className="rule-dashed flex items-baseline justify-between gap-2 rounded-b-2xl bg-enamel px-5 py-4">
+              <span className="font-semibold">{t("total")}</span>
+              <span className="text-3xl font-bold">
+                {quote.total} <span className="text-lg text-muted">{quote.currency}</span>
+              </span>
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-5 rounded-2xl border border-line bg-enamel p-5">
+            <fieldset className="flex flex-col gap-3">
+              <legend className="mb-3">{step(1, t("method"))}</legend>
+              <div className="flex flex-wrap gap-2 pl-11">
+                {methods.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={chosen === m}
+                    className="btn-secondary min-h-12 px-5 text-base"
+                    onClick={() => setMethod(m)}
+                  >
+                    {t(m as "CASH")}
+                  </button>
+                ))}
+              </div>
+              <label className="flex flex-col gap-1 pl-11">
+                <span className="text-sm font-medium text-muted">{t("externalReference")}</span>
+                <input className="field" maxLength={64} value={reference} onChange={(e) => setReference(e.target.value)} />
+              </label>
+            </fieldset>
+            <div className="flex flex-col gap-3">
+              {step(2, t("attestStep"))}
+              <label
+                className={`ml-11 flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition-colors ${
+                  attested ? "border-board bg-white" : "border-line bg-white"
+                }`}
+              >
+                <input type="checkbox" className="size-6 accent-board" checked={attested} onChange={(e) => setAttested(e.target.checked)} />
+                <span className="font-medium">{t("attest")}</span>
+              </label>
             </div>
-          </fieldset>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium">{t("externalReference")}</span>
-            <input className="field" maxLength={64} value={reference} onChange={(e) => setReference(e.target.value)} />
-          </label>
-          <label className="flex min-h-12 items-center gap-3">
-            <input type="checkbox" className="size-6" checked={attested} onChange={(e) => setAttested(e.target.checked)} />
-            <span className="font-medium">{t("attest")}</span>
-          </label>
-          <p className="text-sm text-stone-600">{t("recordedNotVerified")}</p>
-          {outcome?.kind === "consumed" && (
-            <div role="alert" className="alert">
-              <p className="font-semibold">{t("consumedTitle")}</p>
-              {outcome.orderId && <Link className="btn-primary mt-2" href={`/orders/${outcome.orderId}`}>{t("openOrder")}</Link>}
+            <div className="flex flex-col gap-3">
+              {step(3, t("recordStep"))}
+              <div className="flex flex-col gap-3 pl-11">
+                <p className="text-sm text-muted">{t("recordedNotVerified")}</p>
+                {outcome?.kind === "consumed" && (
+                  <div role="alert" className="alert">
+                    <p className="font-semibold">{t("consumedTitle")}</p>
+                    {outcome.orderId && (
+                      <Link className="btn-primary mt-2" href={`/orders/${outcome.orderId}`}>
+                        {t("openOrder")}
+                      </Link>
+                    )}
+                  </div>
+                )}
+                {outcome?.kind === "rejected" && <p role="alert" className="alert">{outcome.message}</p>}
+                <button type="button" className="btn-go" disabled={!attested || !chosen || busy} onClick={() => void record()}>
+                  {t("recordOrder")}
+                </button>
+              </div>
             </div>
-          )}
-          {outcome?.kind === "rejected" && <p role="alert" className="alert">{outcome.message}</p>}
-          <button type="button" className="btn-primary" disabled={!attested || !chosen || busy} onClick={() => void record()}>
-            {t("recordOrder")}
-          </button>
+          </section>
         </div>
       )}
     </Shell>

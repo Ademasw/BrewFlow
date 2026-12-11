@@ -37,11 +37,11 @@ export default function AdminOrdersPage() {
       <div className="flex flex-col gap-4">
         <DateField label={tr("Бизнес-дата", "Business date")} value={date} onChange={setPicked} />
         {error && <Notice kind="error">{error}</Notice>}
-        {orders && orders.length === 0 && <p className="text-stone-500">{tr("Заказов нет.", "No orders.")}</p>}
+        {orders && orders.length === 0 && <p className="text-muted">{tr("Заказов нет.", "No orders.")}</p>}
         {orders && orders.length > 0 && (
           <div className="card overflow-x-auto">
             <table className="w-full [&_td]:px-2 [&_th]:px-2 min-w-[40rem] text-sm">
-              <thead className="text-left text-stone-500">
+              <thead className="text-left text-muted">
                 <tr>
                   <th className="py-1">№</th>
                   <th>{tr("Время", "Time")}</th>
@@ -55,12 +55,12 @@ export default function AdminOrdersPage() {
               </thead>
               <tbody>
                 {orders.map((o) => (
-                  <tr key={o.id} className="border-t border-stone-100">
+                  <tr key={o.id} className="border-t border-line">
                     <td className="py-2 text-lg font-bold">{o.humanNo}</td>
                     <td>{new Date(o.placedAt).toLocaleTimeString()}</td>
                     <td>{o.cashierName}</td>
                     <td>{t(o.paymentMethod as "CASH")}</td>
-                    <td className={`text-right font-mono ${o.voidState === "CONFIRMED" ? "line-through text-stone-400" : ""}`}>
+                    <td className={`text-right font-mono ${o.voidState === "CONFIRMED" ? "line-through text-muted" : ""}`}>
                       {o.total}
                     </td>
                     <td><StatusBadge status={o.prepStatus} /></td>

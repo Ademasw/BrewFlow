@@ -75,8 +75,8 @@ function RecoverByKeyPageScreen() {
             <p>
               {t("quoteRef")}: <span className="font-mono text-2xl font-bold">{pending.quoteRef}</span>
             </p>
-            <p className="break-all font-mono text-xs text-stone-500">Idempotency-Key {pending.key}</p>
-            {state === "checking" && <p className="text-stone-500">…</p>}
+            <p className="break-all font-mono text-xs text-muted">Idempotency-Key {pending.key}</p>
+            {state === "checking" && <p className="text-muted">…</p>}
             {state === "offline" && (
               <>
                 <p role="alert" className="alert">{t("offline")}</p>

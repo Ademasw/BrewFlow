@@ -77,7 +77,7 @@ export default function CorrectOrderPage() {
                 <h1 className="text-2xl font-bold">№ {order.humanNo}</h1>
                 <StatusBadge status={order.prepStatus} />
               </div>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-muted">
                 {order.recordStatus} · {new Date(order.placedAt).toLocaleString()} · {t(order.payment.method as "CASH")}
                 {order.payment.externalReference && ` · ${order.payment.externalReference}`}
               </p>
@@ -112,7 +112,7 @@ export default function CorrectOrderPage() {
             ) : (
               <section className="card flex flex-col gap-3">
                 <h2 className="font-semibold">{tr("Отменить заказ целиком", "Void the whole order")}</h2>
-                <p className="text-sm text-stone-700">
+                <p className="text-sm text-muted">
                   {tr(
                     "«Подтверждено» значит: вы проверили, что корректировка на ККМ уже проведена. Система это не проверяет. Сумма уйдёт из отчёта, открытый заказ исчезнет с кухни.",
                     "“Confirmed” means you attest the KKM correction is already done; the system does not verify it. The amount leaves the report and an open ticket leaves the kitchen.",

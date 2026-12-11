@@ -58,7 +58,7 @@ export default function RecoverQuotePage() {
   return (
     <AdminShell me={me} title={tr("Восстановление чеков", "Receipt recovery")}>
       <div className="flex flex-col gap-4">
-        <p className="max-w-3xl text-sm text-stone-700">
+        <p className="max-w-3xl text-sm text-muted">
           {tr(
             "Кассир пробил чек на ККМ, но расчёт истёк и заказ не записался. Найдите расчёт по коду, который показывает касса, и восстановите заказ по замороженной цене. Второй чек не пробивать.",
             "The cashier issued a KKM receipt, but the quote expired and no order was recorded. Find the quote by the code the POS shows and recover the order at the frozen price. Do not issue a second receipt.",
@@ -76,15 +76,15 @@ export default function RecoverQuotePage() {
           </Notice>
         )}
         {quotes && quotes.length === 0 && (
-          <p className="text-stone-500">{tr("Нет просроченных расчётов без заказа.", "No expired quotes without an order.")}</p>
+          <p className="text-muted">{tr("Нет просроченных расчётов без заказа.", "No expired quotes without an order.")}</p>
         )}
         {quotes && quotes.length > 0 && (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {quotes.map((q) => (
-              <article key={q.quoteId} className={`card flex flex-col gap-2 ${selected?.quoteId === q.quoteId ? "border-stone-900" : ""}`}>
+              <article key={q.quoteId} className={`card flex flex-col gap-2 ${selected?.quoteId === q.quoteId ? "border-board" : ""}`}>
                 <p className="font-mono text-3xl font-bold tracking-widest">{q.quoteRef}</p>
                 <p>{q.cashierName} · <b className="font-mono">{q.total}</b></p>
-                <p className="text-sm text-stone-500">{tr("истёк", "expired")} {new Date(q.expiresAt).toLocaleTimeString()}</p>
+                <p className="text-sm text-muted">{tr("истёк", "expired")} {new Date(q.expiresAt).toLocaleTimeString()}</p>
                 {q.pendingExceptionIds.length > 0 && (
                   <div className="rounded border border-amber-400 bg-amber-50 p-2 text-sm">
                     <p>{tr("Есть исключение: сумма не совпала.", "Open exception: the amount did not match.")}</p>
@@ -176,7 +176,7 @@ function RecoverForm({ quote, live, onDone, onMismatch }: {
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">{tr("Сумма по чеку ККМ", "Amount on the KKM receipt")}</span>
         <input className="field font-mono" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <span className="text-xs text-stone-500">{tr("Введите сумму с чека, а не из расчёта: система сверит их сама.", "Type the amount from the receipt, not from the quote; the system compares them.")}</span>
+        <span className="text-xs text-muted">{tr("Введите сумму с чека, а не из расчёта: система сверит их сама.", "Type the amount from the receipt, not from the quote; the system compares them.")}</span>
       </label>
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-1 text-sm font-medium">{t("method")}</legend>
