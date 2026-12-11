@@ -105,3 +105,35 @@ export function clearQuote() {
     // ignore
   }
 }
+
+// The cart survives the trip to the confirm screen and back: a guest who adds a croissant after hearing the total
+// does not cost the cashier a rebuilt order. Lines only, no prices: the menu is reloaded and the server prices.
+const CART = "bf.cart";
+
+export type StoredLine = { uid: string; itemId: string; quantity: number; optionIds: string[] };
+
+export function saveCart(lines: StoredLine[]) {
+  try {
+    if (lines.length) sessionStorage.setItem(CART, JSON.stringify(lines));
+    else sessionStorage.removeItem(CART);
+  } catch {
+    // storage unavailable: the cart lives for this page only
+  }
+}
+
+export function loadCart(): StoredLine[] {
+  try {
+    const raw = sessionStorage.getItem(CART);
+    return raw ? (JSON.parse(raw) as StoredLine[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function clearCart() {
+  try {
+    sessionStorage.removeItem(CART);
+  } catch {
+    // nothing stored
+  }
+}

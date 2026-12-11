@@ -79,7 +79,6 @@ test("a double tap on record creates one order", async ({ page }) => {
   const before = (await ordersToday(admin)).length;
   await signInAs(page, "cashier");
   await quoteLatte(page);
-  await page.getByRole("button", { name: "Обучение" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Записать заказ" }).dblclick();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);

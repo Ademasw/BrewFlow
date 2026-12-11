@@ -7,7 +7,7 @@ import { ClientOnly } from "@/components/ClientOnly";
 import { Shell } from "@/components/Shell";
 import { api, ApiError, type Order } from "@/lib/api";
 import { useT } from "@/lib/i18n";
-import { clearPending, clearQuote, loadPending, useMe } from "@/lib/session";
+import { clearCart, clearPending, clearQuote, loadPending, useMe } from "@/lib/session";
 import { submitPending, type SubmitOutcome } from "@/lib/submit";
 
 type State = "checking" | "notFound" | "offline" | "none";
@@ -35,6 +35,7 @@ function RecoverByKeyPageScreen() {
       .then((order) => {
         clearPending();
         clearQuote();
+        clearCart();
         router.replace(`/orders/${order.id}`);
       })
       .catch((e) => setState(e instanceof ApiError && e.status === 404 ? "notFound" : "offline"));

@@ -8,7 +8,7 @@ import { Shell } from "@/components/Shell";
 import type { UpsellSuggestion } from "@/lib/analytics";
 import { api, ApiError, NoResponseError, type Catalog, type MenuItem, type Quote } from "@/lib/api";
 import { useT } from "@/lib/i18n";
-import { clearQuote, loadPending, saveQuote, useMe } from "@/lib/session";
+import { clearCart, clearQuote, loadCart, loadPending, saveCart, saveQuote, useMe } from "@/lib/session";
 
 type CartLine = { uid: string; item: MenuItem; quantity: number; optionIds: string[] };
 
@@ -46,7 +46,15 @@ function PosPageScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [suggestions, setSuggestions] = useState<UpsellSuggestion[]>([]);
+  const [restoredCart, setRestoredCart] = useState(false);
+
+  useEffect(() => {
+    // do not overwrite the stored cart before it was read back
+    if (restoredCart) saveCart(cart.map((l) => ({ uid: l.uid, itemId: l.item.id, quantity: l.quantity, optionIds: l.optionIds })));
+  }, [cart, restoredCart]);
   const [hasPending] = useState(() => loadPending() !== null);
+  // the tile that was just added flashes once, so a tap with the cart off-screen still answers
+  const [added, setAdded] = useState<{ id: string; at: number } | null>(null);
 
   useEffect(() => {
     if (!me) return;
@@ -55,6 +63,17 @@ function PosPageScreen() {
       .then((c) => {
         setCatalog(c);
         setCategory((current) => current ?? c.categories[0]?.id ?? null);
+        // lines whose item left the menu or sold out are dropped; the quote would refuse them anyway
+        const items = new Map(c.categories.flatMap((cat) => cat.items).map((i) => [i.id, i]));
+        const restored = loadCart().flatMap((l) => {
+          const item = items.get(l.itemId);
+          const known = new Set(item?.modifierGroups.flatMap((g) => g.options.map((o) => o.id)) ?? []);
+          return item && item.available && l.optionIds.every((id) => known.has(id))
+            ? [{ uid: l.uid, item, quantity: l.quantity, optionIds: l.optionIds }]
+            : [];
+        });
+        setCart((current) => (current.length ? current : restored));
+        setRestoredCart(true);
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : t("offline")));
   }, [me, t]);
@@ -88,9 +107,22 @@ function PosPageScreen() {
   }, [me, cart]);
   const visibleSuggestions = cart.length === 0 ? [] : suggestions;
 
+  // the same drink with the same options is one line with a count, as on a paper ticket
   function addLine(item: MenuItem, optionIds: string[]) {
-    setCart((c) => [...c, { uid: crypto.randomUUID(), item, quantity: 1, optionIds }]);
+    const key = [...optionIds].sort().join(",");
+    setCart((c) => {
+      const same = c.find((x) => x.item.id === item.id && [...x.optionIds].sort().join(",") === key);
+      return same
+        ? c.map((x) => (x === same ? { ...x, quantity: Math.min(99, x.quantity + 1) } : x))
+        : [...c, { uid: crypto.randomUUID(), item, quantity: 1, optionIds }];
+    });
     setPicking(null);
+    setAdded((a) => ({ id: item.id, at: (a?.at ?? 0) + 1 }));
+  }
+
+  function startQuote() {
+    clearQuote();
+    void getQuote();
   }
 
   async function getQuote() {
@@ -118,6 +150,9 @@ function PosPageScreen() {
   const setQuantity = (uid: string, delta: number) =>
     setCart((c) => c.map((x) => (x.uid === uid ? { ...x, quantity: Math.min(99, Math.max(1, x.quantity + delta)) } : x)));
   const itemCount = cart.reduce((n, l) => n + l.quantity, 0);
+  const inCart = new Map<string, number>();
+  for (const l of cart) inCart.set(l.item.id, (inCart.get(l.item.id) ?? 0) + l.quantity);
+  const canQuote = cart.length > 0 && !busy && !hasPending;
 
   return (
     <Shell me={me} title={t("posTab")}>
@@ -129,7 +164,7 @@ function PosPageScreen() {
           </Link>
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-[1fr_24rem]">
+      <div className={`grid gap-5 lg:grid-cols-[1fr_24rem] ${cart.length > 0 ? "pb-24 lg:pb-0" : ""}`}>
         <section className="min-w-0">
           <div className="mb-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("menu")}>
             {catalog?.categories.map((c) => (
@@ -154,7 +189,16 @@ function PosPageScreen() {
                 onClick={() => (item.modifierGroups.length ? setPicking(item) : addLine(item, []))}
                 className="group relative flex min-h-32 flex-col justify-between gap-3 rounded-2xl border border-line bg-enamel p-4 text-left transition-colors hover:border-board active:bg-white disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <span className="text-lg leading-snug font-semibold break-words">{item.title}</span>
+                {added?.id === item.id && (
+                  <span key={added.at} aria-hidden="true" className="tile-added pointer-events-none absolute inset-0 rounded-2xl" />
+                )}
+                {inCart.has(item.id) && (
+                  <span className="absolute -top-2 -right-2 inline-flex size-8 items-center justify-center rounded-full bg-board text-sm font-bold text-white">
+                    {inCart.get(item.id)}
+                    <span className="sr-only"> {t("inCart")}</span>
+                  </span>
+                )}
+                <span className="pr-4 text-lg leading-snug font-semibold break-words">{item.title}</span>
                 <span className="flex items-end justify-between gap-2">
                   <span className="text-sm">
                     {!item.available && <span className="font-bold text-rose-700">{t("soldOut")}</span>}
@@ -169,14 +213,17 @@ function PosPageScreen() {
           </div>
         </section>
 
-        <aside className="flex h-fit flex-col rounded-2xl border border-line bg-white lg:sticky lg:top-4">
+        <aside id="cart" className="flex h-fit scroll-mt-4 flex-col rounded-2xl border border-line bg-white lg:sticky lg:top-4">
           <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
             <h2 className="text-lg font-bold">
               {t("cart")}
               {itemCount > 0 && <span className="ml-2 font-medium text-muted">{itemCount}</span>}
             </h2>
             {cart.length > 0 && (
-              <button type="button" className="text-sm font-medium text-muted underline-offset-4 hover:underline" onClick={() => setCart([])}>
+              <button type="button" className="text-sm font-medium text-muted underline-offset-4 hover:underline" onClick={() => {
+                  setCart([]);
+                  clearCart();
+                }}>
                 {t("clearCart")}
               </button>
             )}
@@ -252,20 +299,30 @@ function PosPageScreen() {
             </p>
             <p className="text-sm text-muted">{t("provisional")}</p>
             {error && <p role="alert" className="alert">{error}</p>}
-            <button
-              type="button"
-              className="btn-go w-full"
-              disabled={cart.length === 0 || busy || hasPending}
-              onClick={() => {
-                clearQuote();
-                void getQuote();
-              }}
-            >
+            {/* below lg the bar at the bottom carries this action, so only one is ever visible */}
+            <button type="button" className="btn-go hidden w-full lg:inline-flex" disabled={!canQuote} onClick={startQuote}>
               {t("getQuote")}
             </button>
           </div>
         </aside>
       </div>
+      {cart.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-[5] border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <a href="#cart" className="flex min-h-12 min-w-0 flex-1 flex-col justify-center">
+              <span className="text-sm text-muted">
+                {t("cart")}: {itemCount}
+              </span>
+              <span className="text-xl leading-tight font-bold">
+                ≈ {money(preview)} <span className="text-sm font-semibold text-muted">{catalog?.currency}</span>
+              </span>
+            </a>
+            <button type="button" className="btn-go" disabled={!canQuote} onClick={startQuote}>
+              {t("getQuote")}
+            </button>
+          </div>
+        </div>
+      )}
       {picking && <ModifierPicker item={picking} onCancel={() => setPicking(null)} onAdd={(ids) => addLine(picking, ids)} />}
     </Shell>
   );
@@ -273,7 +330,20 @@ function PosPageScreen() {
 
 function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: () => void; onAdd: (ids: string[]) => void }) {
   const t = useT();
-  const [selected, setSelected] = useState<Record<string, string[]>>({});
+  // a required group starts on its cheapest option (S for size), so the usual drink is one tap on Add
+  const [selected, setSelected] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(
+      item.modifierGroups
+        .filter((g) => g.minSelected > 0)
+        .map((g) => [
+          g.id,
+          [...g.options]
+            .sort((a, b) => cents(a.priceDelta) - cents(b.priceDelta) || a.title.localeCompare(b.title))
+            .slice(0, g.minSelected)
+            .map((o) => o.id),
+        ]),
+    ),
+  );
   const valid = item.modifierGroups.every((g) => {
     const n = selected[g.id]?.length ?? 0;
     return n >= g.minSelected && n <= g.maxSelected;

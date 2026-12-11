@@ -87,7 +87,6 @@ export async function quoteLatte(page: Page) {
 }
 
 export async function recordTraining(page: Page) {
-  await page.getByRole("button", { name: "Обучение" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Записать заказ" }).click();
 }

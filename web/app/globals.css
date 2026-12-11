@@ -80,6 +80,21 @@ body {
   }
 }
 
+/* answers a tap on a menu tile: one crema ring that fades out */
+@keyframes tile-added {
+  from {
+    box-shadow: 0 0 0 4px var(--color-crema);
+    background: color-mix(in srgb, var(--color-crema) 12%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+    background: transparent;
+  }
+}
+.tile-added {
+  animation: tile-added 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Training mode is not a sale: the banner is striped like a barrier tape so it cannot be mistaken for decoration. */
 .training-tape {
   background: repeating-linear-gradient(-45deg, #f5c33b 0 14px, #f0b51c 14px 28px);

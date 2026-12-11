@@ -37,8 +37,13 @@ export default function OrderPage() {
             <span className="mx-2">/</span>
             {t("quoteRef")} {order.quoteRef}
             <span className="mx-2">/</span>
-            {order.recordStatus}
+            {t(`status_${order.recordStatus}` as "status_TRAINING")}
           </p>
+          {order.prepStatus !== "CANCELLED" && (
+            <p className="mx-6 mt-3 rounded-xl bg-emerald-50 px-4 py-3 font-semibold text-emerald-950">
+              {t("sentToKitchen")} {order.humanNo}.
+            </p>
+          )}
           <ul className="mt-3 flex flex-col">
             {order.lines.map((l) => (
               <li key={l.lineNo} className="rule-dashed flex justify-between gap-3 px-6 py-2.5">
