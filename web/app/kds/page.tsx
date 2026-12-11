@@ -16,6 +16,7 @@ const NEXT: Partial<Record<PrepStatus, { to: PrepStatus; label: MessageKey }>> =
 };
 
 const COLUMNS: PrepStatus[] = ["NEW", "PREPARING", "READY"];
+const LANE_RULE: Record<string, string> = { NEW: "border-sky-500", PREPARING: "border-amber-500", READY: "border-emerald-600" };
 const RECONNECT_MS = 5_000;
 // the server sends a heartbeat every 25 s; two missed beats mean the stream died without telling us
 const SILENCE_MS = 60_000;
@@ -134,8 +135,15 @@ export default function KdsPage() {
     setBusy(ticket.orderId);
     try {
       await api.patch(`/orders/${ticket.orderId}/prep-status`, { prepStatus: next.to, expectedVersion: ticket.version });
-    } catch {
-      // 409 VERSION_CONFLICT or INVALID_TRANSITION: someone else moved it; the reload shows the truth
+    } catch (e) {
+      // 409: someone else moved it first, and the reload shows the truth; anything else is worth saying aloud
+      setNotice(
+        e instanceof ApiError && e.status === 409
+          ? `№ ${ticket.humanNo}: ${t("movedByOther")}`
+          : e instanceof ApiError
+            ? `№ ${ticket.humanNo}: ${e.message}`
+            : t("offline"),
+      );
     } finally {
       setBusy(null);
       void reload();
@@ -143,6 +151,7 @@ export default function KdsPage() {
   }
 
   const tickets = snapshot?.tickets ?? [];
+  const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 15_000);
@@ -156,6 +165,14 @@ export default function KdsPage() {
           {t("stale")}
         </p>
       )}
+      {notice && (
+        <p role="status" className="mb-3 flex items-center justify-between gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 font-semibold text-amber-950">
+          {notice}
+          <button type="button" className="btn-secondary" onClick={() => setNotice(null)}>
+            {t("dismiss")}
+          </button>
+        </p>
+      )}
       <p className="mb-4 text-sm text-muted">
         {t("lastUpdated")}: {snapshot ? new Date(snapshot.snapshotAt).toLocaleTimeString() : "—"}
       </p>
@@ -164,24 +181,31 @@ export default function KdsPage() {
         {COLUMNS.map((column) => {
           const inColumn = tickets.filter((x) => x.prepStatus === column);
           return (
-            <section key={column} className="flex min-w-0 flex-col gap-3 rounded-2xl bg-white/50 p-2">
-              <h2 className="flex items-center justify-between gap-2 px-1 pt-1">
+            // each lane scrolls on its own, so a long queue in one never pushes the others off screen
+            <section
+              key={column}
+              aria-labelledby={`lane-${column}`}
+              className="flex min-w-0 flex-col gap-3 md:max-h-[calc(100dvh-11rem)] md:overflow-y-auto md:overscroll-contain md:pr-1"
+            >
+              <h2
+                id={`lane-${column}`}
+                className={`sticky top-0 z-[1] flex items-center justify-between gap-2 border-b-[3px] bg-counter pt-1 pb-2 ${LANE_RULE[column]}`}
+              >
                 <StatusBadge status={column} />
                 <span className="text-2xl font-bold text-muted">{inColumn.length}</span>
               </h2>
-              {inColumn.map((ticket) => {
+              {inColumn.map((ticket, index) => {
                 const next = NEXT[ticket.prepStatus];
+                // the lane is oldest first: only the ticket at the head gets the crema action
+                const head = index === 0;
                 return (
-                  <article key={ticket.orderId} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
+                  <article key={ticket.orderId} className="flex shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-white">
                     <div className={`h-2 ${STATUS_STRIP[ticket.prepStatus] ?? ""}`} />
                     <div className="flex flex-col gap-3 p-4">
                       <div className="flex items-start justify-between gap-2">
                         <span className="font-display text-4xl leading-none font-extrabold tracking-tight">№ {ticket.humanNo}</span>
-                        <StatusBadge status={ticket.prepStatus} />
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted">
+                        <span className="sr-only">{t(ticket.prepStatus as "NEW")}</span>
                         <Age placedAt={ticket.placedAt} now={now} />
-                        <span>{new Date(ticket.placedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                       </div>
                       <ul className="flex flex-col">
                         {ticket.lines.map((l) => (
@@ -198,7 +222,8 @@ export default function KdsPage() {
                       {next && (
                         <button
                           type="button"
-                          className={next.to === "CLEARED" ? "btn-primary" : "btn-go"}
+                          aria-label={`${t(next.label)} № ${ticket.humanNo}`}
+                          className={head ? "btn-go" : "btn-secondary min-h-12 text-base font-semibold"}
                           disabled={busy === ticket.orderId}
                           onClick={() => void advance(ticket)}
                         >

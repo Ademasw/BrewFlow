@@ -13,8 +13,9 @@
   --color-ink: #1c2422;
   --color-muted: #5f6b66;
   --color-line: #d6dbd5;
-  --color-crema: #b9741c;
-  --color-crema-dark: #8f5812;
+  /* white on crema is 5.3:1, so the 18px action labels pass AA */
+  --color-crema: #9a5d12;
+  --color-crema-dark: #7a4a0e;
 
   --font-sans: var(--font-golos), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: var(--font-unbounded), var(--font-golos), system-ui, sans-serif;
@@ -66,7 +67,7 @@ body {
     @apply border-board bg-board text-white;
   }
   .field {
-    @apply min-h-12 w-full rounded-xl border border-line bg-white px-3 text-base text-ink focus:border-board focus:outline-none;
+    @apply min-h-12 w-full rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-muted focus:border-board focus:outline-none;
   }
   .card {
     @apply rounded-2xl border border-line bg-enamel p-4;

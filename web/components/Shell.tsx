@@ -65,7 +65,7 @@ export function Shell({ me, title, children }: { me: Me | null; title: string; c
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-white/85 hover:bg-board-soft"
             onClick={() => setLocale(locale === "ru" ? "en" : "ru")}
-            aria-label="Language"
+            aria-label={locale === "ru" ? "EN — English" : "RU — Русский"}
           >
             {locale === "ru" ? "EN" : "RU"}
           </button>

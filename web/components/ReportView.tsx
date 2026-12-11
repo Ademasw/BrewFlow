@@ -70,7 +70,7 @@ export function ReportView({ report }: { report: Report }) {
           </dl>
           {report.topItems.length > 0 && (
             <div>
-              <h3 className="mb-2 font-semibold">{tr("Топ позиций", "Top items")}</h3>
+              <h2 className="mb-2 font-semibold">{tr("Топ позиций", "Top items")}</h2>
               <ol className="flex flex-col gap-1.5 text-sm">
                 {report.topItems.map((i) => (
                   <li key={i.menuItemId} className="grid grid-cols-[minmax(0,9rem)_1fr_2.5rem] items-center gap-2">

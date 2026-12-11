@@ -97,6 +97,10 @@ const ru = {
   clearCart: "Очистить",
   inCart: "в корзине",
   editOrder: "Изменить заказ",
+  movedByOther: "его уже передвинул другой сотрудник. Доска обновлена.",
+  dismiss: "Понятно",
+  fewer: "Меньше",
+  more: "Больше",
   addSuggested: "Добавить доп.",
 } as const;
 
@@ -196,6 +200,10 @@ const en: Record<MessageKey, string> = {
   clearCart: "Clear",
   inCart: "in the cart",
   editOrder: "Change the order",
+  movedByOther: "another person already moved it. The board is up to date.",
+  dismiss: "OK",
+  fewer: "Fewer",
+  more: "More",
   addSuggested: "Add suggestion",
 };
 

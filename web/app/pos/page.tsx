@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ClientOnly } from "@/components/ClientOnly";
 import { Shell } from "@/components/Shell";
 import type { UpsellSuggestion } from "@/lib/analytics";
@@ -220,7 +220,7 @@ function PosPageScreen() {
               {itemCount > 0 && <span className="ml-2 font-medium text-muted">{itemCount}</span>}
             </h2>
             {cart.length > 0 && (
-              <button type="button" className="text-sm font-medium text-muted underline-offset-4 hover:underline" onClick={() => {
+              <button type="button" className="min-h-11 px-2 text-sm font-medium text-muted underline-offset-4 hover:underline" onClick={() => {
                   setCart([]);
                   clearCart();
                 }}>
@@ -241,11 +241,11 @@ function PosPageScreen() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1" role="group" aria-label={t("quantity")}>
-                    <button type="button" className="btn-secondary px-0 text-lg" aria-label="-" onClick={() => setQuantity(l.uid, -1)}>
+                    <button type="button" className="btn-secondary px-0 text-lg" aria-label={`${t("fewer")}: ${l.item.title}`} onClick={() => setQuantity(l.uid, -1)}>
                       −
                     </button>
                     <span className="w-9 text-center text-lg font-bold">{l.quantity}</span>
-                    <button type="button" className="btn-secondary px-0 text-lg" aria-label="+" onClick={() => setQuantity(l.uid, 1)}>
+                    <button type="button" className="btn-secondary px-0 text-lg" aria-label={`${t("more")}: ${l.item.title}`} onClick={() => setQuantity(l.uid, 1)}>
                       +
                     </button>
                   </div>
@@ -349,6 +349,16 @@ function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: (
     return n >= g.minSelected && n <= g.maxSelected;
   });
   const chosen = Object.values(selected).flat();
+  const panel = useRef<HTMLDivElement>(null);
+
+  // focus moves into the dialog on open (the chosen option, else the first control) and back to the tile on close
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const target =
+      panel.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? panel.current?.querySelector<HTMLElement>("button");
+    target?.focus();
+    return () => opener?.focus();
+  }, []);
   const price = linePreview({ uid: "", item, quantity: 1, optionIds: chosen });
 
   function toggle(groupId: string, optionId: string, max: number) {
@@ -362,7 +372,21 @@ function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: (
   }
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    // Escape closes; Tab stays inside the dialog instead of walking the page behind it
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+      if (e.key !== "Tab" || !panel.current) return;
+      const focusable = [...panel.current.querySelectorAll<HTMLElement>("button:not([disabled])")];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onCancel]);
@@ -375,7 +399,7 @@ function ModifierPicker({ item, onCancel, onAdd }: { item: MenuItem; onCancel: (
       className="fixed inset-0 z-10 flex items-end justify-center bg-ink/50 p-3 sm:items-center"
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
-      <div className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-enamel">
+      <div ref={panel} className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-enamel">
         <h2 id="picker-title" className="bg-board px-5 py-4 text-xl font-bold text-white">
           {item.title}
         </h2>
