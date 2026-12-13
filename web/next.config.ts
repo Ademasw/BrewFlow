@@ -6,6 +6,11 @@ const backend = process.env.BREWFLOW_BACKEND_URL ?? "http://127.0.0.1:8080";
 const nextConfig: NextConfig = {
   // SSE must not be buffered by compression
   compress: false,
+  experimental: {
+    // the admin "retrain ML" call runs the PySpark pipeline for up to 180 s (AnalyticsService); the default
+    // 30 s proxy timeout cut it off with a 500 while the backend was still training
+    proxyTimeout: 200_000,
+  },
   poweredByHeader: false,
   turbopack: {
     rules: {

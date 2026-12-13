@@ -176,6 +176,25 @@ if (-not (Test-Path (Join-Path $webDir "node_modules"))) {
     }
 }
 
+# The admin "retrain ML" button runs analytics\run_pipeline.py with analytics\.venv; without it the backend
+# falls back to the system python, which lacks psycopg and pyspark.
+$analyticsDir = Join-Path $root "analytics"
+$venvPython = Join-Path $analyticsDir ".venv\Scripts\python.exe"
+if (-not (Test-Path $venvPython)) {
+    if (Get-Command "py" -ErrorAction SilentlyContinue) {
+        Write-Host "[3/4] Creating analytics\.venv (Python 3.12, PySpark; one-time, a few minutes)..."
+        & py -3.12 -m venv (Join-Path $analyticsDir ".venv")
+        if ($LASTEXITCODE -eq 0) {
+            & $venvPython -m pip install -q --disable-pip-version-check -r (Join-Path $analyticsDir "requirements.txt")
+        }
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Analytics environment was not created; the ML retrain button will not work." -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "Python launcher 'py' not found; skipping analytics\.venv. The ML retrain button will not work." -ForegroundColor Yellow
+    }
+}
+
 $nextBuildId = Join-Path $webDir ".next\BUILD_ID"
 if (-not $Dev -and ($Rebuild -or -not (Test-Path $nextBuildId))) {
     Write-Host "[3/4] Building frontend (npm run build)..."
