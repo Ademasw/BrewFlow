@@ -35,19 +35,22 @@ async function loadCsrf(): Promise<Csrf> {
 }
 
 const TIMEOUT_MS = 15_000;
+// the admin ML retrain runs the PySpark pipeline on the server for up to 180 s
+export const LONG_TIMEOUT_MS = 200_000;
 
 async function request<T>(
   method: string,
   path: string,
   body?: unknown,
   headers: Record<string, string> = {},
+  timeoutMs = TIMEOUT_MS,
 ): Promise<T> {
   try {
-    return await send<T>(method, path, body, headers);
+    return await send<T>(method, path, body, headers, timeoutMs);
   } catch (e) {
     // a refused CSRF token wrote nothing on the server, so one retry with a fresh token is safe
     if (e instanceof ApiError && e.code === "CSRF_INVALID") {
-      return send<T>(method, path, body, headers);
+      return send<T>(method, path, body, headers, timeoutMs);
     }
     throw e;
   }
@@ -58,6 +61,7 @@ async function send<T>(
   path: string,
   body: unknown,
   headers: Record<string, string>,
+  timeoutMs: number,
 ): Promise<T> {
   const h: Record<string, string> = { Accept: "application/json", ...headers };
   if (method !== "GET") {
@@ -75,7 +79,7 @@ async function send<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "same-origin",
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new NoResponseError("No response from the server.");
@@ -104,6 +108,8 @@ async function send<T>(
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) => request<T>("POST", path, body, headers),
+  /** POST that may run for minutes on the server (ML retrain); everything else keeps the 15 s limit. */
+  postLong: <T>(path: string, body?: unknown) => request<T>("POST", path, body, {}, LONG_TIMEOUT_MS),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
   put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
 };

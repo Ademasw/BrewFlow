@@ -74,7 +74,7 @@ export default function ReportsPage() {
     setRetraining(true);
     setNotice(null);
     try {
-      const updated = await api.post<AnalyticsOverview>("/admin/analytics/retrain");
+      const updated = await api.postLong<AnalyticsOverview>("/admin/analytics/retrain");
       setOverview(updated);
       setNotice({
         kind: "ok",
@@ -147,7 +147,7 @@ export default function ReportsPage() {
               </div>
               <button type="button" className="btn-primary" disabled={retraining} onClick={() => void runSparkRetrain()}>
                 {retraining
-                  ? tr("Обучение PySpark…", "Running PySpark…")
+                  ? tr("Обучение PySpark, около минуты…", "Running PySpark, about a minute…")
                   : tr("Обновить Parquet и переобучить ML", "Sync Parquet DWH & Retrain ML")}
               </button>
             </div>
